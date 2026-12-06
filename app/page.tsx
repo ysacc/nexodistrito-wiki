@@ -1,31 +1,46 @@
-import { headers } from "next/headers";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Catalog } from "./catalog";
 import { entries } from "./records";
-async function edition(){
-  return (await headers()).get("host")?.split(":")[0]==="manga.nexodistrito.lat" ? "Manga" : "Anime";
-}
+import { site } from "./site";
+
 export async function generateMetadata():Promise<Metadata>{
-  const title=await edition();
-  return {title:title+" · NexoDistrito", alternates:{canonical:"https://"+title.toLowerCase()+".nexodistrito.lat/"}};
+  const {name,origin}=await site();
+  return {title:(name==="manga"?"Manga y manhwa":"Anime")+" · NexoDistrito",
+    description:"Explora fichas en español y encuentra sus ediciones oficiales.",
+    alternates:{canonical:origin+"/"}};
 }
+
 export default async function Home(){
-  const title=await edition();
-  return <>
-    <header><a className="brand" href="/">NexoDistrito / {title}</a>
+  const {name}=await site();
+  const manga=name==="manga";
+  const title=manga?"Manga y manhwa":"Anime";
+  const works=entries.filter(entry=>entry.section===(manga?"Manga":"Anime"));
+  const featured=works.find(entry=>entry.slug===(manga?"tower-of-god":"frieren"))!;
+  return <div className="wiki" data-edition={name}>
+    <header className="wiki-bar">
+      <a className="brand" href="/"><span className="brand-icon" aria-hidden="true">N</span> NexoDistrito <small>WIKI</small></a>
       <nav aria-label="Ecosistema">
-        <a href="https://anime.nexodistrito.lat">Anime</a>
-        <a href="https://manga.nexodistrito.lat">Manga</a>
+        <a href="https://anime.nexodistrito.lat" aria-current={!manga?"page":undefined}>Anime</a>
+        <a href="https://manga.nexodistrito.lat" aria-current={manga?"page":undefined}>Manga y manhwa</a>
         <a href="https://news.nexodistrito.lat">Noticias</a>
         <a href="https://games.nexodistrito.lat">Juegos</a>
       </nav>
     </header>
     <main>
-      <section className="intro"><span className="label">CATÁLOGO EN ESPAÑOL</span>
-        <h1>{title}</h1><p>Descubre obras y consulta dónde seguirlas a través de fuentes oficiales.</p>
+      <section className="wiki-hero" aria-labelledby="edition-title">
+        <div className="wiki-hero-copy">
+          <h1 id="edition-title">{title}</h1>
+          <p>{manga?"Encuentra manga japonés y manhwa coreano, con fichas en español y enlaces para leer en plataformas oficiales.":"Descubre series por género y consulta dónde verlas en plataformas oficiales."}</p>
+          <a className="wiki-primary" href="#catalog">Explorar catálogo</a>
+        </div>
+        <div className="wiki-hero-art">
+          <Image src={manga?"/manga-editorial.webp":"/anime-editorial.webp"} alt="" width={768} height={512} priority sizes="(max-width: 760px) 100vw, 48vw"/>
+          <a className="wiki-feature" href={"/ficha/"+featured.slug}><span>Ficha destacada</span><strong>{featured.title}</strong></a>
+        </div>
       </section>
-      <Catalog entries={entries.filter(entry=>entry.section===title)}/>
+      <Catalog entries={works} showFormat={manga}/>
     </main>
     <footer>NexoDistrito <a href="https://games.nexodistrito.lat">Arcade Nexus</a></footer>
-  </>;
+  </div>;
 }

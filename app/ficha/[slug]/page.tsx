@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { entries } from "../../records";
@@ -26,8 +27,9 @@ export default async function Detail(props:Props){
     <main className="detail">
       <a href="/">← Volver a la portada</a>
       <article className="reading">
-        <p className="label">{entry.section} · {entry.summary}</p>
+        <p className="label">{entry.format||entry.section} · {entry.summary}</p>
         <h1>{entry.title}</h1>
+        <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>
         <p>{entry.body}</p>
         <p><a href={entry.reference}>Consultar fuente · {entry.source}</a></p>
       </article>
