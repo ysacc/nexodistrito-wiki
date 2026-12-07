@@ -1,5 +1,6 @@
-export type Entry={slug:string;title:string;section:string;format?:string;source:string;reference:string;chapter?:"video"|"comic";summary:string;body:string};
+export type Entry={slug:string;title:string;section:string;format?:string;source:string;reference:string;chapter?:"video"|"comic"|"novel";summary:string;body:string};
 export const entries:Entry[] = [
+{slug:"todavia-voy-a-llegar",title:"Todavía voy a llegar",section:"Manga",format:"Novela ligera",source:"NexoDistrito",reference:"#capitulo",chapter:"novel",summary:"Suspenso · La bajada",body:"Un desarrollador queda atrapado en una torre de San Isidro después de un temblor. Mientras desciende, reconoce las reglas de un juego que jamás publicó. Su hijo lo espera en Ate."},
 {slug:"frecuencia-cero",title:"Frecuencia Cero",section:"Anime",format:"Corto animado",source:"NexoDistrito",reference:"#capitulo",chapter:"video",summary:"Ciencia ficción · Original de NexoDistrito",body:"Cuando la ciudad pierde la luz, Iria sube a la azotea para restablecer la señal de una radio. Corto ilustrado con subtítulos en español."},
 {slug:"frecuencia-cero",title:"Frecuencia Cero",section:"Manga",format:"Manga",source:"NexoDistrito",reference:"#capitulo",chapter:"comic",summary:"Ciencia ficción · Original de NexoDistrito",body:"La marea deja incomunicado a un barrio entero. La técnica de radio Iria intenta transmitir desde la única azotea que sigue accesible."},
 

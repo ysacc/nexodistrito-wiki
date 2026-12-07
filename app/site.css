@@ -60,3 +60,11 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .chapter figure img { display: block; width: 100%; height: auto; }
 .chapter figcaption { padding: 14px 16px; line-height: 1.55; }
 .chapter details { margin-top: 12px; }
+.novel-reader .reading { max-width: 720px; }
+.novel-art { display: block; width: min(100%, 680px); height: auto; border-radius: 12px; margin-block: 16px 24px; }
+.novel-paragraph { white-space: pre-line; line-height: 1.75; }
+.chapter-list { padding-left: 2rem; }
+.chapter-list li { padding: .65rem .35rem; border-bottom: 1px solid #60566d; }
+.chapter-navigation { display: flex; flex-wrap: wrap; gap: 14px; margin-block: 18px; }
+.editorial-link { margin-block: 22px; padding: 18px; border: 1px solid #57446d; border-radius: 12px; background: #242033; }
+.editorial-link h2 { margin-block: 0 6px; }

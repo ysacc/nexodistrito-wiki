@@ -15,7 +15,7 @@ export function Catalog({entries,showFormat}:{entries:Entry[];showFormat:boolean
   return <section className="wiki-catalog" id="catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title">Catálogo</h2>
     {showFormat&&<nav className="wiki-filters" aria-label="Formato">
-      {["","Manga","Manhwa"].map(item=><button type="button" key={item} aria-pressed={format===item} onClick={()=>setFormat(item)}>{item||"Todos"}</button>)}
+      {["",...new Set(entries.map(entry=>entry.format||entry.section))].map(item=><button type="button" key={item} aria-pressed={format===item} onClick={()=>setFormat(item)}>{item||"Todos"}</button>)}
     </nav>}
     <div className="wiki-search">
       <label htmlFor="search">Buscar obras<input id="search" type="search" placeholder="Título, género o autor" value={query} onChange={event=>setQuery(event.target.value)}/></label>

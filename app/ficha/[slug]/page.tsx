@@ -2,6 +2,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { entries } from "../../records";
+import novel from "../../la-bajada.json";
+import { CDJapan } from "../../cdjapan";
 import { frequencyPanels } from "../../chapters";
 import { site } from "../../site";
 
@@ -19,7 +21,7 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
   const title=entry.title+" · NexoDistrito";
   const canonical=origin+"/ficha/"+entry.slug;
   return {title,description:entry.body,alternates:{canonical},
-    openGraph:{title,description:entry.body,url:canonical,type:"website"}};
+    openGraph:{title,description:entry.body,url:canonical,type:"website",images:[{url:origin+"/covers/"+entry.slug+".webp"}]}};
 }
 export default async function Detail(props:Props){
   const {entry,related}=await resolve(props);
@@ -36,7 +38,13 @@ export default async function Detail(props:Props){
           ? <p><a className="chapter-cta" href="#capitulo">{entry.chapter==="video"?"Ver el corto":"Leer el capítulo"}</a></p>
           : <p><a href={entry.reference}>{entry.section==="Anime"?"Ver en":"Leer en"} {entry.source}</a></p>}
       </article>
-      {entry.chapter && <section className="chapter" id="capitulo" aria-labelledby="chapter-title">
+      {entry.chapter==="novel" && <section id="capitulo" className="chapter" aria-labelledby="novel-title">
+        <h2 id="novel-title">La bajada</h2>
+        <ol className="chapter-list">{novel.map(chapter=><li key={chapter.number}>
+          <a href={"/ficha/"+entry.slug+"/capitulo/"+chapter.number}>{chapter.title}</a>
+        </li>)}</ol>
+      </section>}
+      {entry.chapter && entry.chapter!=="novel" && <section className="chapter" id="capitulo" aria-labelledby="chapter-title">
         <p className="label">Capítulo 1</p>
         <h2 id="chapter-title">Una luz encendida</h2>
         {entry.chapter==="video" ? <>
@@ -52,6 +60,7 @@ export default async function Detail(props:Props){
           </figure>)}
         </div>}
       </section>}
+      {entry.section==="Manga" && <CDJapan/>}
       <section aria-labelledby="related">
         <h2 id="related">Más del catálogo</h2>
         <ul>{related.map(item=><li key={item.slug}><a href={"/ficha/"+item.slug}>{item.title}</a></li>)}</ul>

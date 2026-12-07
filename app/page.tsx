@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { CDJapan } from "./cdjapan";
 import { Catalog } from "./catalog";
 import { entries } from "./records";
 import { site } from "./site";
@@ -7,7 +8,7 @@ import { site } from "./site";
 export async function generateMetadata():Promise<Metadata>{
   const {name,origin}=await site();
   return {title:(name==="manga"?"Manga y manhwa":"Anime")+" · NexoDistrito",
-    description:"Explora fichas en español y encuentra sus ediciones oficiales.",
+    description:name==="manga"?"Lee Todavía voy a llegar, explora manga y manhwa en español y consulta ediciones oficiales.":"Explora anime en español y mira el corto original Frecuencia Cero.",
     alternates:{canonical:origin+"/"}};
 }
 
@@ -16,7 +17,7 @@ export default async function Home(){
   const manga=name==="manga";
   const title=manga?"Manga y manhwa":"Anime";
   const works=entries.filter(entry=>entry.section===(manga?"Manga":"Anime"));
-  const featured=works.find(entry=>entry.slug==="frecuencia-cero")!;
+  const featured=works.find(entry=>entry.slug===(manga?"todavia-voy-a-llegar":"frecuencia-cero"))!;
   return <div className="wiki" data-edition={name}>
     <header className="wiki-bar">
       <a className="brand" href="/"><span className="brand-icon" aria-hidden="true">N</span> NexoDistrito <small>WIKI</small></a>
@@ -35,11 +36,12 @@ export default async function Home(){
           <a className="wiki-primary" href="#catalog">Explorar catálogo</a>
         </div>
         <div className="wiki-hero-art">
-          <Image src={manga?"/manga-editorial.webp":"/anime-editorial.webp"} alt="" width={768} height={512} priority sizes="(max-width: 760px) 100vw, 48vw"/>
-          <a className="wiki-feature" href={"/ficha/"+featured.slug}><span>{manga?"Leer capítulo original":"Ver corto original"}</span><strong>{featured.title}</strong></a>
+          <Image src={manga?"/covers/todavia-voy-a-llegar.webp":"/anime-editorial.webp"} alt="" width={768} height={512} priority sizes="(max-width: 760px) 100vw, 48vw"/>
+          <a className="wiki-feature" href={"/ficha/"+featured.slug}><span>{manga?"Leer los 11 capítulos":"Ver corto original"}</span><strong>{featured.title}</strong></a>
         </div>
       </section>
       <Catalog entries={works} showFormat={manga}/>
+      {manga && <CDJapan/>}
     </main>
     <footer>NexoDistrito <a href="https://games.nexodistrito.lat">Arcade Nexus</a></footer>
   </div>;
