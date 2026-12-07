@@ -51,3 +51,12 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .wiki-card-body p{font-size:.83rem;color:#d4cbdf}
 @media(max-width:560px){.wiki-works{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wiki-card-body{padding:9px}}
 .work-art{display:block;max-width:100%;height:auto;border-radius:10px;margin:18px 0}
+.chapter { max-width: 720px; padding-block: 16px; scroll-margin-top: 20px; }
+.chapter h2 { margin-top: 4px; font-size: clamp(1.6rem,5vw,2.6rem); }
+.chapter video { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; background: #121821; }
+.chapter-cta { display: inline-block; padding: 9px 15px; border-radius: 9px; background: #ffd292; color: #251c24; font-weight: 750; text-decoration: none; }
+.chapter-panels { display: grid; gap: 22px; }
+.chapter figure { margin: 0; background: #18222b; border-radius: 12px; overflow: hidden; }
+.chapter figure img { display: block; width: 100%; height: auto; }
+.chapter figcaption { padding: 14px 16px; line-height: 1.55; }
+.chapter details { margin-top: 12px; }

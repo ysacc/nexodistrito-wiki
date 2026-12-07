@@ -1,5 +1,7 @@
-export type Entry={slug:string;title:string;section:string;format?:string;source:string;reference:string;summary:string;body:string};
+export type Entry={slug:string;title:string;section:string;format?:string;source:string;reference:string;chapter?:"video"|"comic";summary:string;body:string};
 export const entries:Entry[] = [
+{slug:"frecuencia-cero",title:"Frecuencia Cero",section:"Anime",format:"Corto animado",source:"NexoDistrito",reference:"#capitulo",chapter:"video",summary:"Ciencia ficción · Original de NexoDistrito",body:"Cuando la ciudad pierde la luz, Iria sube a la azotea para restablecer la señal de una radio. Corto ilustrado con subtítulos en español."},
+{slug:"frecuencia-cero",title:"Frecuencia Cero",section:"Manga",format:"Manga",source:"NexoDistrito",reference:"#capitulo",chapter:"comic",summary:"Ciencia ficción · Original de NexoDistrito",body:"La marea deja incomunicado a un barrio entero. La técnica de radio Iria intenta transmitir desde la única azotea que sigue accesible."},
 
 {slug:"frieren",title:"Frieren: Beyond Journey’s End",section:"Anime",source:"Crunchyroll",reference:"https://www.crunchyroll.com/series/GG5H5XQX4/frieren-beyond-journeys-end",summary:"Fantasía · Aventura",body:"Después de derrotar al Rey Demonio, una maga elfa emprende un nuevo viaje. Su longevidad pone en perspectiva los vínculos que hizo con su antiguo grupo de aventureros."},
 {slug:"my-hero-academia",title:"My Hero Academia",section:"Anime",source:"Crunchyroll",reference:"https://www.crunchyroll.com/series/GYNV9DP2R/my-hero-academia",summary:"Acción · Superhéroes",body:"Izuku Midoriya aspira a convertirse en héroe en un mundo en el que la mayoría de las personas nace con habilidades especiales."},

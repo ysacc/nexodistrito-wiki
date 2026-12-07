@@ -16,7 +16,7 @@ export default async function Home(){
   const manga=name==="manga";
   const title=manga?"Manga y manhwa":"Anime";
   const works=entries.filter(entry=>entry.section===(manga?"Manga":"Anime"));
-  const featured=works.find(entry=>entry.slug===(manga?"tower-of-god":"frieren"))!;
+  const featured=works.find(entry=>entry.slug==="frecuencia-cero")!;
   return <div className="wiki" data-edition={name}>
     <header className="wiki-bar">
       <a className="brand" href="/"><span className="brand-icon" aria-hidden="true">N</span> NexoDistrito <small>WIKI</small></a>
@@ -31,12 +31,12 @@ export default async function Home(){
       <section className="wiki-hero" aria-labelledby="edition-title">
         <div className="wiki-hero-copy">
           <h1 id="edition-title">{title}</h1>
-          <p>{manga?"Encuentra manga japonés y manhwa coreano, con fichas en español y enlaces para leer en plataformas oficiales.":"Descubre series por género y consulta dónde verlas en plataformas oficiales."}</p>
+          <p>{manga?"Lee capítulos originales y descubre manga japonés y manhwa coreano en sus ediciones oficiales.":"Mira cortos originales y descubre dónde ver tus series en plataformas oficiales."}</p>
           <a className="wiki-primary" href="#catalog">Explorar catálogo</a>
         </div>
         <div className="wiki-hero-art">
           <Image src={manga?"/manga-editorial.webp":"/anime-editorial.webp"} alt="" width={768} height={512} priority sizes="(max-width: 760px) 100vw, 48vw"/>
-          <a className="wiki-feature" href={"/ficha/"+featured.slug}><span>Ficha destacada</span><strong>{featured.title}</strong></a>
+          <a className="wiki-feature" href={"/ficha/"+featured.slug}><span>{manga?"Leer capítulo original":"Ver corto original"}</span><strong>{featured.title}</strong></a>
         </div>
       </section>
       <Catalog entries={works} showFormat={manga}/>

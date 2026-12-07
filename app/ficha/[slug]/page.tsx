@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { entries } from "../../records";
+import { frequencyPanels } from "../../chapters";
 import { site } from "../../site";
 
 type Props={params:Promise<{slug:string}>};
@@ -31,8 +32,26 @@ export default async function Detail(props:Props){
         <h1>{entry.title}</h1>
         <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>
         <p>{entry.body}</p>
-        <p><a href={entry.reference}>Consultar fuente · {entry.source}</a></p>
+        {entry.chapter
+          ? <p><a className="chapter-cta" href="#capitulo">{entry.chapter==="video"?"Ver el corto":"Leer el capítulo"}</a></p>
+          : <p><a href={entry.reference}>{entry.section==="Anime"?"Ver en":"Leer en"} {entry.source}</a></p>}
       </article>
+      {entry.chapter && <section className="chapter" id="capitulo" aria-labelledby="chapter-title">
+        <p className="label">Capítulo 1</p>
+        <h2 id="chapter-title">Una luz encendida</h2>
+        {entry.chapter==="video" ? <>
+          <video controls playsInline preload="metadata" poster="/covers/frecuencia-cero.webp" aria-label="Frecuencia Cero, capítulo uno">
+            <source src="/frecuencia-cero/capitulo-1.mp4" type="video/mp4"/>
+            <track src="/frecuencia-cero/capitulo-1.vtt" kind="captions" srcLang="es" label="Español" default/>
+          </video>
+          <details><summary>Leer transcripción</summary>{frequencyPanels.map(panel=><p key={panel.caption}>{panel.caption}</p>)}</details>
+        </> : <div className="chapter-panels">
+          {frequencyPanels.map((panel,index)=><figure key={panel.caption}>
+            <Image src={"/frecuencia-cero/vineta-"+(index+1)+".webp"} alt={panel.alt} width={720} height={720} sizes="(max-width: 720px) 92vw, 680px"/>
+            <figcaption>{panel.caption}</figcaption>
+          </figure>)}
+        </div>}
+      </section>}
       <section aria-labelledby="related">
         <h2 id="related">Más del catálogo</h2>
         <ul>{related.map(item=><li key={item.slug}><a href={"/ficha/"+item.slug}>{item.title}</a></li>)}</ul>
