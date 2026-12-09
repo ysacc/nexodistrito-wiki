@@ -3,17 +3,20 @@ import Image from "next/image";
 import { CDJapan } from "./cdjapan";
 import { Catalog } from "./catalog";
 import { entries } from "./records";
+import { notFound } from "next/navigation";
 import { site } from "./site";
 
 export async function generateMetadata():Promise<Metadata>{
-  const {name,origin}=await site();
+  const {name,origin,allowed}=await site();
+  if(!allowed)notFound();
   return {title:(name==="manga"?"Manga y manhwa":"Anime")+" · NexoDistrito",
     description:name==="manga"?"Lee Todavía voy a llegar, explora manga y manhwa en español y consulta ediciones oficiales.":"Explora anime en español y mira el corto original Frecuencia Cero.",
     alternates:{canonical:origin+"/"}};
 }
 
 export default async function Home(){
-  const {name}=await site();
+  const {name,allowed}=await site();
+  if(!allowed)notFound();
   const manga=name==="manga";
   const title=manga?"Manga y manhwa":"Anime";
   const works=entries.filter(entry=>entry.section===(manga?"Manga":"Anime"));

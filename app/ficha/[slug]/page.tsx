@@ -10,7 +10,8 @@ import { site } from "../../site";
 type Props={params:Promise<{slug:string}>};
 async function resolve({params}:Props){
   const {slug}=await params;
-  const {origin,name}=await site();
+  const {origin,name,allowed}=await site();
+  if(!allowed)notFound();
   const visible=entries.filter(entry=>entry.section.toLowerCase()===name);
   const entry=visible.find(candidate=>candidate.slug===slug);
   if(!entry)notFound();
