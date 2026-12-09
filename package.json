@@ -16,6 +16,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
+    "test": "node --test",
     "check": "tsc --noEmit"
   }
 }

@@ -6,6 +6,20 @@ Configura anime.nexodistrito.lat y manga.nexodistrito.lat en un mismo proyecto d
 
 Pendientes de esta primera entrega: Supabase, administración editorial y monetización.
 
+## API versionada del catálogo Anime
+
+La aplicación expone una API de solo lectura en la edición `anime.nexodistrito.lat`:
+
+| Operación | Ruta |
+| --- | --- |
+| Catálogo paginado | `GET /api/v1/anime/catalog?page=1&limit=12&genre=Fantasía` |
+| Búsqueda paginada | `GET /api/v1/anime/search?q=Frieren&page=1&limit=12` |
+| Ficha | `GET /api/v1/anime/:id` |
+
+Cada obra usa su `slug` editorial como `id` estable y devuelve `title`, `coverUrl`, `synopsis`, `genres` y `detailUrl`. Las colecciones incluyen `source: "editorial"` y datos de paginación. `limit` admite de 1 a 50; `q` requiere de 2 a 100 caracteres. Los errores usan `{ "error": { "code": "...", "message": "..." } }`. Las respuestas de catálogo y ficha permiten caché pública breve y varían por host; la edición Manga recibe `404`. La API no habilita CORS para otros orígenes.
+
+Por ahora el origen es el catálogo editorial local. No depende de Anime1V ni solicita contenido remoto. La estructura permite cambiar el adaptador manteniendo las URLs y el contrato; la integración externa queda pendiente de servicio funcional y derechos de uso comprobables.
+
 ## Capítulos propios y enlaces comerciales
 
 `app/records.ts` vincula la ficha de **Frecuencia Cero** con el formato de cada edición. `app/chapters.ts` contiene el texto y las descripciones accesibles. Los archivos de `public/frecuencia-cero/` incluyen las cuatro viñetas, el corto MP4 y los subtítulos WebVTT. El corto es un relato ilustrado con movimiento de cámara y audio ambiental. Para una obra de terceros, publica archivos o usa un reproductor integrado únicamente cuando el titular autorice ese uso. Los registros editoriales existentes enlazan a las fuentes oficiales.
