@@ -31,3 +31,7 @@ Las comisiones de afiliación se atribuyen mediante enlaces autorizados del prog
 **Todavía voy a llegar** se publica como novela ligera ilustrada. El texto de los once capítulos está en `app/la-bajada.json` y las ilustraciones de Notion, convertidas a WebP, están en `public/la-bajada/`. Cada capítulo tiene URL y metadatos propios en la edición Manga.
 
 Para atribuir ventas, define `CDJAPAN_AFFILIATE_URL` en el proyecto de Vercel con el enlace HTTPS oficial generado por CDJapan. Sin esa variable, el sitio muestra un enlace editorial al catálogo de libros de CDJapan.
+
+## Script común de NexoDistrito
+
+El sitio sirve `nexo-common-27433e28647e.js` desde su propio dominio. La fuente canónica es `backend/portal/nexo-common.js` de `ysacc/core-defense`, en el commit `0ccbffc`. Para actualizar, copia el archivo, usa los primeros 12 caracteres de su SHA-256 en el nombre y actualiza `app/layout.tsx`.
