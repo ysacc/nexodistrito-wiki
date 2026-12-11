@@ -99,3 +99,9 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
   overflow-wrap: anywhere;
 }
 .catalog-cover-placeholder.work-art { max-width: 512px; height: auto; }
+
+.source-installment-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); gap:.5rem; padding:0; list-style:none; }
+.source-installment-list a { display:flex; justify-content:space-between; align-items:center; gap:.5rem; min-height:44px; padding:.5rem .7rem; border:1px solid var(--outline); border-radius:.55rem; background:var(--surface); text-decoration:none; }
+.source-installment-list a:hover { border-color:var(--accent); }
+.source-pagination { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.source-pagination button:disabled { opacity:.5; cursor:default; }

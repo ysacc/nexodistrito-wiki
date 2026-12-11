@@ -1,3 +1,4 @@
+import { Installments } from "../../installments";
 import { animeProvider } from "../../api/v1/anime/provider.mjs";
 import { CatalogCover } from "../../catalog-cover";
 import Image from "next/image";
@@ -41,12 +42,19 @@ export default async function Detail(props:Props){
         <p>{entry.body}</p>
         {entry.chapter
           ? <p><a className="chapter-cta" href="#capitulo">{entry.chapter==="video"?"Ver el corto":"Leer el capítulo"}</a></p>
-          : entry.externalMetadata ? <p>Ficha de catálogo de {entry.source}. {entry.section==="Anime"?"Disponibilidad de reproducción en español por confirmar.":"Disponibilidad de una edición oficial por confirmar."}</p>
+          : entry.externalMetadata ? <>
+            <p>Ficha de catálogo de {entry.source}.</p>
+            {entry.installments?.length ? <p><a className="chapter-cta" href="#episodios">{entry.section==="Anime"?"Ver episodios":"Ver capítulos"}</a></p>
+              : entry.reference ? <p><a className="chapter-cta" href={entry.reference} target="_blank" rel="noopener noreferrer nofollow">Consultar disponibilidad en {entry.source}</a></p>
+              : null}
+          </>
           : entry.section==="Anime" ? <section className="anime-watch" aria-label="Dónde ver">
             <a className="chapter-cta" href={entry.reference}>Ver en {entry.source}</a>
             <p>Consulta el audio y los subtítulos disponibles para tu región en la plataforma.</p>
           </section> : <p><a href={entry.reference}>Leer en {entry.source}</a></p>}
       </article>
+      {Boolean(entry.installments?.length) && <Installments
+        items={entry.installments!} anime={entry.section==="Anime"} source={entry.source}/>}
       {entry.chapter==="novel" && <section id="capitulo" className="chapter" aria-labelledby="novel-title">
         <h2 id="novel-title">La bajada</h2>
         <ol className="chapter-list">{novel.map(chapter=><li key={chapter.number}>

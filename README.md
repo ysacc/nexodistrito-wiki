@@ -43,10 +43,10 @@ Para atribuir ventas, define `CDJAPAN_AFFILIATE_URL` en el proyecto de Vercel co
 
 Con Python 3, ejecuta `python3 scripts/import-animeflv-at.py --page 1 --limit 8`. El importador lee el directorio público y consulta únicamente fichas de series. Guarda título, género, descripción breve y URL de portada en `app/animeflv-at.json`. Los identificadores `animeflv-at-…` son estables. Repetir la importación actualiza la misma ficha y conserva el resto de la colección. Revisa el diff antes de publicar el JSON.
 
-El directorio y la API leen ese archivo local en el siguiente build. Las fichas importadas indican `source: "animeflv-at"` en la API de detalle. Las portadas muestran la imagen del origen cuando está disponible. El importador omite los reproductores y enlaces de episodios.
+El directorio y la API leen ese archivo local en el siguiente build. Las fichas importadas indican `source: "animeflv-at"` en la API de detalle. Las portadas muestran la imagen del origen cuando está disponible. El importador guarda enlaces a las páginas públicas de episodios. Actualiza las fichas existentes con `python3 scripts/import-animeflv-at.py --refresh`. Los enlaces abren el reproductor del sitio de origen.
 
 ## Importación de fichas desde LectorTMO
 
 Ejecuta `python3 scripts/import-lectortmo.py` para actualizar la selección inicial. Para agregar otras obras, indica sus identificadores de ficha. Por ejemplo, `python3 scripts/import-lectortmo.py --format Manhwa lector-omnisciente`. El importador guarda títulos, formato, géneros, sinopsis y portada en `app/lectortmo.json`. El archivo se incorpora únicamente a Manga y conserva la colección editorial. Revisa el diff antes de publicar el JSON.
 
-Si una portada externa no carga, la ficha muestra una tarjeta con el título. La importación se limita a datos del catálogo.
+Si una portada externa no carga, la ficha muestra una tarjeta con el título. La importación incluye enlaces a las páginas públicas de capítulos. La lectura se abre en el sitio de origen.

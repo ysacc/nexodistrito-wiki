@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Import public catalog metadata from animeflv.at into the Anime edition."""
 import argparse
+import json
 import re
 import sys
 import time
@@ -33,6 +34,29 @@ class CatalogPage(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "article":
             self.in_card = False
+
+
+def episode_links(html, slug):
+    match = re.search(r"(?m)^\s*var episodes\s*=\s*(\[.*?\]);", html)
+    if not match:
+        return []
+    try:
+        episodes = json.loads(match.group(1))
+    except ValueError:
+        return []
+    links = {}
+    for item in episodes if isinstance(episodes, list) else []:
+        if not isinstance(item, list) or len(item) < 3:
+            continue
+        number, _, url = item[:3]
+        if not isinstance(url, str) or not same_origin(url, ORIGIN):
+            continue
+        path = urlsplit(url).path
+        if not re.fullmatch(r"/ver/" + re.escape(slug) + r"-[a-z0-9-]+/?", path):
+            continue
+        if (type(number) in (int, float) or isinstance(number, str)) and re.fullmatch(r"\d+(?:[.]\d+)?", str(number)):
+            links[url] = {"title": f"Episodio {number}", "url": url}
+    return list(links.values())
 
 
 class AnimePage(HTMLParser):
@@ -88,7 +112,7 @@ class AnimePage(HTMLParser):
             "title": title,
             "section": "Anime",
             "source": "AnimeFLV.at",
-            "reference": "",
+            "reference": canonical,
             "externalMetadata": True,
             "coverUrl": image,
             "summary": " · ".join(self.genres[:3]) or "Anime",
@@ -101,10 +125,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=8, choices=range(1, 25), metavar="1-24")
     parser.add_argument("--page", type=int, default=1, choices=range(1, 101), metavar="1-100")
+    parser.add_argument("--refresh", action="store_true", help="Actualiza las fichas ya guardadas.")
     args = parser.parse_args()
     listing = CatalogPage()
     path = f"/browse/?page={args.page}"
-    listing.feed(fetch_html(path, ORIGIN))
+    if args.refresh:
+        prefix = "animeflv-at-"
+        saved = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else []
+        listing.slugs = {row["slug"][len(prefix):]: None for row in saved
+                         if row["slug"].startswith(prefix) and SLUG.fullmatch("/anime/" + row["slug"][len(prefix):])}
+    else:
+        listing.feed(fetch_html(path, ORIGIN))
     if not listing.slugs:
         raise SystemExit("El origen no devolvió fichas. Se conservó el catálogo existente.")
     records = {}
@@ -112,8 +143,10 @@ def main():
         time.sleep(0.4)
         try:
             page = AnimePage()
-            page.feed(fetch_html(f"/anime/{slug}/", ORIGIN))
+            html = fetch_html(f"/anime/{slug}/", ORIGIN)
+            page.feed(html)
             record = page.record(slug)
+            record["installments"] = episode_links(html, slug)
             records[record["slug"]] = record
         except (OSError, ValueError) as error:
             print(f"{slug}: {error}", file=sys.stderr)

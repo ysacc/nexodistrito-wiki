@@ -37,6 +37,10 @@ class SeriesPage(HTMLParser):
         self.cover = ""
         self.genre = None
         self.genres = []
+        self.chapters = {}
+        self.chapter_url = None
+        self.chapter_label = None
+        self.capture_chapter_label = False
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -53,10 +57,15 @@ class SeriesPage(HTMLParser):
             self.short_depth += 1
         if tag == "img" and not self.cover and "aspect-[2/3]" in classes:
             self.cover = attributes.get("src") or ""
+        if tag == "span" and self.chapter_url and {"font-bold", "text-slate-300"} <= classes:
+            self.chapter_label = []
+            self.capture_chapter_label = True
         if tag == "a":
             url = urljoin(ORIGIN, attributes.get("href") or "")
             if same_origin(url, ORIGIN) and re.fullmatch(r"/manga-genre/[^/]+/", urlsplit(url).path):
                 self.genre = []
+            if "chapter-card" in classes and same_origin(url, ORIGIN) and re.fullmatch(r"/manga-chapter/[a-z0-9-]+/?", urlsplit(url).path):
+                self.chapter_url = url
 
     def handle_endtag(self, tag):
         if tag == "h1":
@@ -65,6 +74,14 @@ class SeriesPage(HTMLParser):
             self.synopsis_depth -= 1
         if tag == "div" and self.short_depth:
             self.short_depth -= 1
+        if tag == "span" and self.capture_chapter_label:
+            self.capture_chapter_label = False
+        if tag == "a" and self.chapter_url:
+            label = clean("".join(self.chapter_label or []), 100)
+            if label:
+                self.chapters[self.chapter_url] = {"title": label, "url": self.chapter_url}
+            self.chapter_url = None
+            self.chapter_label = None
         if tag == "a" and self.genre is not None:
             name = clean("".join(self.genre), 48)
             if name and name not in self.genres and len(self.genres) < 12:
@@ -76,6 +93,8 @@ class SeriesPage(HTMLParser):
             self.title.append(data)
         if self.genre is not None:
             self.genre.append(data)
+        if self.capture_chapter_label:
+            self.chapter_label.append(data)
         if self.synopsis_depth:
             self.synopsis.append(data)
         if self.short_depth:
@@ -99,7 +118,8 @@ class SeriesPage(HTMLParser):
             "section": "Manga",
             "format": format_name,
             "source": "LectorTMO",
-            "reference": "",
+            "reference": canonical,
+            "installments": list(self.chapters.values()),
             "externalMetadata": True,
             "coverUrl": image,
             "summary": " · ".join(self.genres[:3]) or format_name,
