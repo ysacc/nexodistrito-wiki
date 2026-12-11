@@ -20,7 +20,14 @@ La aplicación expone una API de solo lectura en la edición `anime.nexodistrito
 
 Cada obra usa su `slug` editorial como `id` estable y devuelve `title`, `coverUrl`, `synopsis`, `genres` y `detailUrl`. Las colecciones incluyen `source: "editorial"` y datos de paginación. `limit` admite de 1 a 50; `q` requiere de 2 a 100 caracteres. Los errores usan `{ "error": { "code": "...", "message": "..." } }`. Las respuestas de catálogo y ficha permiten caché pública breve y varían por host; la edición Manga recibe `404`. La API no habilita CORS para otros orígenes.
 
-Por ahora el origen es el catálogo editorial local. No depende de Anime1V ni solicita contenido remoto. La estructura permite cambiar el adaptador manteniendo las URLs y el contrato; la integración externa queda pendiente de servicio funcional y derechos de uso comprobables.
+El catálogo editorial se sirve por defecto y sigue disponible cuando falla el proveedor. Para probar el adaptador de [FxxMorgan](https://github.com/FxxMorgan/anime1v-api), configura estas variables en el servidor:
+
+- `ANIME_PROVIDER_URL` con el origen HTTPS de una instancia administrada.
+- `ANIME_PROVIDER_API_KEY` con la clave de esa instancia. El adaptador usa el encabezado `X-API-Key`.
+
+Al activarlo, el directorio agrega la primera página del proveedor AnimeFLV. La API de búsqueda consulta los resultados del proveedor y los combina con el catálogo editorial. La paginación se aplica al conjunto disponible en cada respuesta. Las colecciones que contienen metadatos externos informan `source: "mixed"`. Las fichas externas usan el prefijo `animeflv-` e informan `source: "animeflv"`. Los géneros se filtran sobre los campos recibidos del origen. Anime conserva el corto original y las fichas con enlaces oficiales.
+
+La integración publica metadatos de catálogo. Los enlaces de reproducción y descarga que pueda devolver el proveedor quedan fuera de las respuestas de NexoDistrito. Confirma la disponibilidad regional y los permisos del proveedor antes de añadir una fuente de reproducción.
 
 ## Capítulos propios y enlaces comerciales
 

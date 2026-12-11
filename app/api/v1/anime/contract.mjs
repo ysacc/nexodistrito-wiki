@@ -45,7 +45,7 @@ function toItem(entry, origin = API_ORIGIN) {
   return {
     id: entry.slug,
     title: entry.title,
-    coverUrl: `${origin}/covers/${entry.slug}.webp`,
+    coverUrl: entry.externalMetadata ? entry.coverUrl : `${origin}/covers/${entry.slug}.webp`,
     synopsis: entry.body,
     genres: entry.genres ?? [],
     detailUrl: `${origin}/ficha/${entry.slug}`,
@@ -59,7 +59,7 @@ function collection(items, params, origin) {
   const total = items.length;
   const start = (page - 1) * limit;
   return Response.json({
-    source: "editorial",
+    source: items.some(entry => entry.externalMetadata) ? "mixed" : "editorial",
     items: items.slice(start, start + limit).map(entry => toItem(entry, origin)),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   }, { headers: responseHeaders(true) });
@@ -80,7 +80,7 @@ export function searchResponse(entries, params, origin = API_ORIGIN) {
   if (query.length > 100) return apiError("query_too_long", "q no puede superar 100 caracteres.");
   const term = normalize(query);
   const items = animeEntries(entries).filter(entry =>
-    normalize([entry.title, entry.body, ...(entry.genres ?? [])].join(" ")).includes(term)
+    entry.externalMetadata || normalize([entry.title, entry.body, ...(entry.genres ?? [])].join(" ")).includes(term)
   );
   return collection(items, params, origin);
 }
@@ -88,7 +88,7 @@ export function searchResponse(entries, params, origin = API_ORIGIN) {
 export function detailResponse(entries, id, origin = API_ORIGIN) {
   const entry = animeEntries(entries).find(candidate => candidate.slug === id);
   if (!entry) return apiError("anime_not_found", "No se encontró esa ficha de Anime.", 404);
-  return Response.json({ source: "editorial", item: toItem(entry, origin) }, {
+  return Response.json({ source: entry.externalMetadata ? "animeflv" : "editorial", item: toItem(entry, origin) }, {
     headers: responseHeaders(true),
   });
 }

@@ -1,3 +1,4 @@
+import { animeProvider } from "../../api/v1/anime/provider.mjs";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ async function resolve({params}:Props){
   const {origin,name,allowed}=await site();
   if(!allowed)notFound();
   const visible=entries.filter(entry=>entry.section.toLowerCase()===name);
-  const entry=visible.find(candidate=>candidate.slug===slug);
+  const entry=visible.find(candidate=>candidate.slug===slug) ?? (name==="anime" ? await animeProvider.detail(slug) : null);
   if(!entry)notFound();
   return {entry,origin,related:visible.filter(candidate=>candidate.slug!==slug).slice(0,3)};
 }
@@ -22,7 +23,7 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
   const title=entry.title+" · NexoDistrito";
   const canonical=origin+"/ficha/"+entry.slug;
   return {title,description:entry.body,alternates:{canonical},
-    openGraph:{title,description:entry.body,url:canonical,type:"website",images:[{url:origin+"/covers/"+entry.slug+".webp"}]}};
+    openGraph:{title,description:entry.body,url:canonical,type:"website",images:entry.externalMetadata ? (entry.coverUrl ? [{url:entry.coverUrl}] : []) : [{url:origin+"/covers/"+entry.slug+".webp"}]}};
 }
 export default async function Detail(props:Props){
   const {entry,related}=await resolve(props);
@@ -33,11 +34,17 @@ export default async function Detail(props:Props){
       <article className="reading">
         <p className="label">{entry.format||entry.section} · {entry.summary}</p>
         <h1>{entry.title}</h1>
-        <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>
+        {entry.externalMetadata
+          ? entry.coverUrl && <img className="work-art" src={entry.coverUrl} alt="" width={512} height={341} referrerPolicy="no-referrer"/>
+          : <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>}
         <p>{entry.body}</p>
         {entry.chapter
           ? <p><a className="chapter-cta" href="#capitulo">{entry.chapter==="video"?"Ver el corto":"Leer el capítulo"}</a></p>
-          : <p><a href={entry.reference}>{entry.section==="Anime"?"Ver en":"Leer en"} {entry.source}</a></p>}
+          : entry.externalMetadata ? <p>Disponibilidad de reproducción en español por confirmar.</p>
+          : entry.section==="Anime" ? <section className="anime-watch" aria-label="Dónde ver">
+            <a className="chapter-cta" href={entry.reference}>Ver en {entry.source}</a>
+            <p>Consulta el audio y los subtítulos disponibles para tu región en la plataforma.</p>
+          </section> : <p><a href={entry.reference}>Leer en {entry.source}</a></p>}
       </article>
       {entry.chapter==="novel" && <section id="capitulo" className="chapter" aria-labelledby="novel-title">
         <h2 id="novel-title">La bajada</h2>

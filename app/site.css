@@ -68,3 +68,14 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .chapter-navigation { display: flex; flex-wrap: wrap; gap: 14px; margin-block: 18px; }
 .editorial-link { margin-block: 22px; padding: 18px; border: 1px solid #57446d; border-radius: 12px; background: #242033; }
 .editorial-link h2 { margin-block: 0 6px; }
+
+.anime-originals { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:1rem; align-items:center; padding:clamp(.9rem,2vw,1.5rem); margin-block:1.25rem; border:1px solid var(--outline); border-radius:1rem; background:var(--surface); }
+.anime-originals h2,.anime-originals p { margin:.25rem 0; }
+.anime-episode { display:grid; grid-template-columns:clamp(64px,18vw,110px) minmax(0,1fr) auto; gap:.7rem; align-items:center; padding:.5rem .75rem .5rem .5rem; border:1px solid var(--outline); border-radius:.75rem; text-decoration:none; }
+.anime-episode:hover { border-color:var(--accent); }
+.anime-episode img { width:100%; height:auto; aspect-ratio:1.6; object-fit:cover; border-radius:.45rem; }
+.anime-episode strong,.anime-episode small { display:block; }
+.anime-episode small,.wiki-card-body .anime-availability { color:var(--accent); }
+.anime-filters { display:flex; flex-wrap:wrap; gap:.45rem; }
+.anime-watch p { font-size:.9rem; }
+@media(max-width:600px) { .anime-originals { grid-template-columns:minmax(0,1fr); } }

@@ -1,3 +1,4 @@
+import { animeProvider } from "../provider.mjs";
 import { entries } from "../../../../records";
 import { site } from "../../../../site";
 import { apiErrorResponse, detailResponse } from "../contract.mjs";
@@ -10,5 +11,6 @@ export async function GET(_request: Request, context: RouteContext) {
     return apiErrorResponse("edition_not_found", "Esta API solo está disponible en la edición Anime.");
   }
   const { id } = await context.params;
-  return detailResponse(entries, id, current.origin);
+  const remote = await animeProvider.detail(id);
+  return detailResponse(remote ? [remote] : entries, id, current.origin);
 }
