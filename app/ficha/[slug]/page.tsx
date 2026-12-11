@@ -41,7 +41,7 @@ export default async function Detail(props:Props){
         <p>{entry.body}</p>
         {entry.chapter
           ? <p><a className="chapter-cta" href="#capitulo">{entry.chapter==="video"?"Ver el corto":"Leer el capítulo"}</a></p>
-          : entry.externalMetadata ? <p>Disponibilidad de reproducción en español por confirmar.</p>
+          : entry.externalMetadata ? <p>Ficha de catálogo de {entry.source}. {entry.section==="Anime"?"Disponibilidad de reproducción en español por confirmar.":"Disponibilidad de una edición oficial por confirmar."}</p>
           : entry.section==="Anime" ? <section className="anime-watch" aria-label="Dónde ver">
             <a className="chapter-cta" href={entry.reference}>Ver en {entry.source}</a>
             <p>Consulta el audio y los subtítulos disponibles para tu región en la plataforma.</p>

@@ -1,4 +1,5 @@
 import importedAnime from "./animeflv-at.json";
+import importedManga from "./lectortmo.json";
 
 export type Entry={slug:string;title:string;section:string;format?:string;source:string;reference:string;chapter?:"video"|"comic"|"novel";summary:string;body:string;genres?:string[];externalMetadata?:boolean;coverUrl?:string|null};
 export const entries:Entry[] = [
@@ -17,4 +18,5 @@ export const entries:Entry[] = [
 {slug:"tower-of-god",title:"Tower of God",section:"Manga",format:"Manhwa",source:"WEBTOON",reference:"https://www.webtoons.com/en/fantasy/tower-of-god/list?title_no=95",summary:"Fantasía · SIU",body:"Bam entra en una torre que promete conceder deseos a quienes alcanzan la cima. Para encontrar a Rachel, deberá superar las pruebas de cada piso y decidir en quién confiar."},
 {slug:"the-god-of-high-school",title:"The God of High School",section:"Manga",format:"Manhwa",source:"WEBTOON",reference:"https://www.webtoons.com/en/action/the-god-of-high-school/list?title_no=66",summary:"Acción · Yongje Park",body:"Jin Mori acepta participar en un torneo de artes marciales donde el ganador puede pedir un deseo. Las reglas del combate cambian cuando se revela lo que hay detrás de la competencia."},
 ...importedAnime,
+...importedManga,
 ];

@@ -1,45 +1,17 @@
 #!/usr/bin/env python3
 """Import public catalog metadata from animeflv.at into the Anime edition."""
 import argparse
-import json
 import re
 import sys
 import time
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from catalog_source import clean, fetch_html, same_origin, save_catalog
 
 ORIGIN = "https://animeflv.at"
 OUTPUT = Path(__file__).resolve().parents[1] / "app" / "animeflv-at.json"
 SLUG = re.compile(r"/anime/([a-z0-9-]{1,150})/?")
-MAX_BYTES = 2_000_000
-
-
-def same_origin(url):
-    parts = urlsplit(url)
-    return parts.scheme == "https" and parts.netloc == "animeflv.at"
-
-
-class SameOriginRedirects(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not same_origin(newurl):
-            raise ValueError("Redirección a un origen externo")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def fetch_html(path):
-    url = urljoin(ORIGIN, path)
-    if not same_origin(url):
-        raise ValueError("Origen inválido")
-    request = Request(url, headers={"User-Agent": "NexoDistrito catalog importer", "Accept": "text/html"})
-    with build_opener(SameOriginRedirects()).open(request, timeout=12) as response:
-        if response.headers.get_content_type() != "text/html":
-            raise ValueError("Se esperaba HTML")
-        data = response.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            raise ValueError("La página supera el tamaño permitido")
-        return data.decode(response.headers.get_content_charset() or "utf-8")
 
 
 class CatalogPage(HTMLParser):
@@ -55,16 +27,12 @@ class CatalogPage(HTMLParser):
         if self.in_card and tag == "a":
             url = urljoin(ORIGIN, attributes.get("href") or "")
             match = SLUG.fullmatch(urlsplit(url).path)
-            if same_origin(url) and match:
+            if same_origin(url, ORIGIN) and match:
                 self.slugs[match.group(1)] = None
 
     def handle_endtag(self, tag):
         if tag == "article":
             self.in_card = False
-
-
-def clean(value, limit):
-    return " ".join(value.split())[:limit].strip()
 
 
 class AnimePage(HTMLParser):
@@ -110,10 +78,10 @@ class AnimePage(HTMLParser):
     def record(self, slug):
         canonical = self.meta.get("og:url", "")
         title = clean("".join(self.title), 200)
-        if not title or not same_origin(canonical) or urlsplit(canonical).path.rstrip("/") != "/anime/" + slug:
+        if not title or not same_origin(canonical, ORIGIN) or urlsplit(canonical).path.rstrip("/") != "/anime/" + slug:
             raise ValueError("La ficha no coincide con el título solicitado")
         image = self.meta.get("og:image", "")
-        if not same_origin(image) or not urlsplit(image).path.startswith("/wp-content/uploads/"):
+        if not same_origin(image, ORIGIN) or not urlsplit(image).path.startswith("/wp-content/uploads/"):
             image = None
         return {
             "slug": "animeflv-at-" + slug,
@@ -136,7 +104,7 @@ def main():
     args = parser.parse_args()
     listing = CatalogPage()
     path = f"/browse/?page={args.page}"
-    listing.feed(fetch_html(path))
+    listing.feed(fetch_html(path, ORIGIN))
     if not listing.slugs:
         raise SystemExit("El origen no devolvió fichas. Se conservó el catálogo existente.")
     records = {}
@@ -144,20 +112,15 @@ def main():
         time.sleep(0.4)
         try:
             page = AnimePage()
-            page.feed(fetch_html(f"/anime/{slug}/"))
+            page.feed(fetch_html(f"/anime/{slug}/", ORIGIN))
             record = page.record(slug)
             records[record["slug"]] = record
         except (OSError, ValueError) as error:
             print(f"{slug}: {error}", file=sys.stderr)
     if not records:
         raise SystemExit("No se importaron fichas. Se conservó el catálogo existente.")
-    existing = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else []
-    merged = {record["slug"]: record for record in existing}
-    merged.update(records)
-    temporary = OUTPUT.with_suffix(".tmp")
-    temporary.write_text(json.dumps(list(merged.values()), ensure_ascii=False, indent=2) + "\n")
-    temporary.replace(OUTPUT)
-    print(f"{len(records)} fichas importadas, {len(merged)} guardadas en {OUTPUT.name}.")
+    total = save_catalog(OUTPUT, records)
+    print(f"{len(records)} fichas importadas, {total} guardadas en {OUTPUT.name}.")
 
 
 if __name__ == "__main__":
