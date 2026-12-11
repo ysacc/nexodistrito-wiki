@@ -38,3 +38,9 @@ Las comisiones de afiliación se atribuyen mediante enlaces autorizados del prog
 **Todavía voy a llegar** se publica como novela ligera ilustrada. El texto de los once capítulos está en `app/la-bajada.json` y las ilustraciones de Notion, convertidas a WebP, están en `public/la-bajada/`. Cada capítulo tiene URL y metadatos propios en la edición Manga.
 
 Para atribuir ventas, define `CDJAPAN_AFFILIATE_URL` en el proyecto de Vercel con el enlace HTTPS oficial generado por CDJapan. Sin esa variable, el sitio muestra un enlace editorial al catálogo de libros de CDJapan.
+
+## Importación de fichas desde AnimeFLV.at
+
+Con Python 3, ejecuta `python3 scripts/import-animeflv-at.py --page 1 --limit 8`. El importador lee el directorio público y consulta únicamente fichas de series. Guarda título, género, descripción breve y URL de portada en `app/animeflv-at.json`. Los identificadores `animeflv-at-…` son estables. Repetir la importación actualiza la misma ficha y conserva el resto de la colección. Revisa el diff antes de publicar el JSON.
+
+El directorio y la API leen ese archivo local en el siguiente build. Las fichas importadas indican `source: "animeflv-at"` en la API de detalle. Las portadas muestran la imagen del origen cuando está disponible. El importador omite los reproductores y enlaces de episodios.

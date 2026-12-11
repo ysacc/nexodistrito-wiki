@@ -80,7 +80,7 @@ export function searchResponse(entries, params, origin = API_ORIGIN) {
   if (query.length > 100) return apiError("query_too_long", "q no puede superar 100 caracteres.");
   const term = normalize(query);
   const items = animeEntries(entries).filter(entry =>
-    entry.externalMetadata || normalize([entry.title, entry.body, ...(entry.genres ?? [])].join(" ")).includes(term)
+    (entry.externalMetadata && entry.source !== "AnimeFLV.at") || normalize([entry.title, entry.body, ...(entry.genres ?? [])].join(" ")).includes(term)
   );
   return collection(items, params, origin);
 }
@@ -88,7 +88,7 @@ export function searchResponse(entries, params, origin = API_ORIGIN) {
 export function detailResponse(entries, id, origin = API_ORIGIN) {
   const entry = animeEntries(entries).find(candidate => candidate.slug === id);
   if (!entry) return apiError("anime_not_found", "No se encontró esa ficha de Anime.", 404);
-  return Response.json({ source: entry.externalMetadata ? "animeflv" : "editorial", item: toItem(entry, origin) }, {
+  return Response.json({ source: entry.source === "AnimeFLV.at" ? "animeflv-at" : entry.externalMetadata ? "animeflv" : "editorial", item: toItem(entry, origin) }, {
     headers: responseHeaders(true),
   });
 }

@@ -11,6 +11,7 @@ export async function GET(_request: Request, context: RouteContext) {
     return apiErrorResponse("edition_not_found", "Esta API solo está disponible en la edición Anime.");
   }
   const { id } = await context.params;
-  const remote = await animeProvider.detail(id);
+  const remote = entries.some(entry => entry.section === "Anime" && entry.slug === id)
+    ? null : await animeProvider.detail(id);
   return detailResponse(remote ? [remote] : entries, id, current.origin);
 }
