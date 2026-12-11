@@ -1,4 +1,5 @@
 import { animeProvider } from "../../api/v1/anime/provider.mjs";
+import { CatalogCover } from "../../catalog-cover";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -35,7 +36,7 @@ export default async function Detail(props:Props){
         <p className="label">{entry.format||entry.section} · {entry.summary}</p>
         <h1>{entry.title}</h1>
         {entry.externalMetadata
-          ? entry.coverUrl && <img className="work-art" src={entry.coverUrl} alt="" width={512} height={341} referrerPolicy="no-referrer"/>
+          ? <CatalogCover className="work-art" src={entry.coverUrl} title={entry.title}/>
           : <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>}
         <p>{entry.body}</p>
         {entry.chapter

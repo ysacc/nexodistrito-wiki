@@ -79,3 +79,23 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .anime-filters { display:flex; flex-wrap:wrap; gap:.45rem; }
 .anime-watch p { font-size:.9rem; }
 @media(max-width:600px) { .anime-originals { grid-template-columns:minmax(0,1fr); } }
+
+.catalog-cover-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 1.5;
+  padding: 1rem;
+  text-align: center;
+  overflow: hidden;
+  color: #fff5ff;
+  background: radial-gradient(ellipse at 28% 20%, #65457d, transparent 60%), linear-gradient(135deg, #352241, #121824);
+}
+.catalog-cover-placeholder span {
+  font-size: clamp(.85rem, 2vw, 1.35rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.catalog-cover-placeholder.work-art { max-width: 512px; height: auto; }

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CatalogCover } from "./catalog-cover";
 import Image from "next/image";
 import type { Entry } from "./records";
 export function Catalog({entries,showFormat}:{entries:Entry[];showFormat:boolean}) {
@@ -33,7 +34,7 @@ export function Catalog({entries,showFormat}:{entries:Entry[];showFormat:boolean
     <div className="grid wiki-works">{matches.map(entry=><article key={entry.slug} className="wiki-card">
       <a className="wiki-card-cover" href={"/ficha/"+entry.slug} aria-label={"Ver ficha de "+entry.title}>
         {entry.externalMetadata
-          ? entry.coverUrl && <img src={entry.coverUrl} alt="" width={512} height={341} loading="lazy" referrerPolicy="no-referrer"/>
+          ? <CatalogCover src={entry.coverUrl} title={entry.title}/>
           : <Image src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 46vw, (max-width: 1000px) 31vw, 245px"/>}
       </a>
       <div className="wiki-card-body">
