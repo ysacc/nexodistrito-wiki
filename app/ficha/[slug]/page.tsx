@@ -54,7 +54,7 @@ export default async function Detail(props:Props){
           </section> : <p><a href={entry.reference}>Leer en {entry.source}</a></p>}
       </article>
       {Boolean(entry.installments?.length) && <Installments
-        items={entry.installments!} anime={entry.section==="Anime"} source={entry.source}/>}
+        items={entry.installments!} slug={entry.slug} anime={entry.section==="Anime"} source={entry.source}/>}
       {entry.chapter==="novel" && <section id="capitulo" className="chapter" aria-labelledby="novel-title">
         <h2 id="novel-title">La bajada</h2>
         <ol className="chapter-list">{novel.map(chapter=><li key={chapter.number}>

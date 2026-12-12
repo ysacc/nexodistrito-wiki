@@ -105,3 +105,9 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .source-installment-list a:hover { border-color:var(--accent); }
 .source-pagination { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
 .source-pagination button:disabled { opacity:.5; cursor:default; }
+
+.episode-stop { display:grid; gap:1.25rem; align-items:center; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
+.episode-stop .work-art { width:100%; margin:0; }
+.episode-stop h1 { margin-block:.25rem; }
+.episode-sponsor { margin-top:1rem; }
+@media(max-width:600px) { .episode-stop { grid-template-columns:minmax(0,1fr); } }

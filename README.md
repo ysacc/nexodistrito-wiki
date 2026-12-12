@@ -50,3 +50,7 @@ El directorio y la API leen ese archivo local en el siguiente build. Las fichas 
 Ejecuta `python3 scripts/import-lectortmo.py` para actualizar la selección inicial. Para agregar otras obras, indica sus identificadores de ficha. Por ejemplo, `python3 scripts/import-lectortmo.py --format Manhwa lector-omnisciente`. El importador guarda títulos, formato, géneros, sinopsis y portada en `app/lectortmo.json`. El archivo se incorpora únicamente a Manga y conserva la colección editorial. Revisa el diff antes de publicar el JSON.
 
 Si una portada externa no carga, la ficha muestra una tarjeta con el título. La importación incluye enlaces a las páginas públicas de capítulos. La lectura se abre en el sitio de origen.
+
+## Patrocinio en páginas de episodios
+
+Los episodios importados de AnimeFLV.at tienen una página intermedia con un enlace directo a la reproducción en el origen. Para activar un anuncio de patrocinio directo configura `ANIME_EPISODE_SPONSOR_NAME` y `ANIME_EPISODE_SPONSOR_URL` (HTTPS) en el servidor. Si ya existe un enlace afiliado válido en `CDJAPAN_AFFILIATE_URL`, se muestra como alternativa. El anuncio va etiquetado como publicidad y el botón para continuar está disponible desde que abre la página.
