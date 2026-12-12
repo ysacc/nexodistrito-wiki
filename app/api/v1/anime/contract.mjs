@@ -1,3 +1,5 @@
+import { matchesCatalogQuery, normalizeCatalogText } from "../../../catalog-search.mjs";
+
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 50;
 const API_ORIGIN = "https://anime.nexodistrito.lat";
@@ -8,10 +10,6 @@ function responseHeaders(cacheable) {
     "Cache-Control": cacheable ? CACHE_CONTROL : "no-store",
     Vary: "Host",
   };
-}
-
-function normalize(value) {
-  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 }
 
 function readPositiveInteger(value, fallback, maximum = Number.MAX_SAFE_INTEGER) {
@@ -69,7 +67,7 @@ export function catalogResponse(entries, params, origin = API_ORIGIN) {
   const genre = params.get("genre")?.trim();
   if (genre && genre.length > 50) return apiError("invalid_genre", "genre no puede superar 50 caracteres.");
   const items = animeEntries(entries).filter(entry =>
-    !genre || entry.genres?.some(value => normalize(value) === normalize(genre))
+    !genre || entry.genres?.some(value => normalizeCatalogText(value) === normalizeCatalogText(genre))
   );
   return collection(items, params, origin);
 }
@@ -78,9 +76,8 @@ export function searchResponse(entries, params, origin = API_ORIGIN) {
   const query = params.get("q")?.trim() ?? "";
   if (query.length < 2) return apiError("query_too_short", "q debe contener al menos 2 caracteres.");
   if (query.length > 100) return apiError("query_too_long", "q no puede superar 100 caracteres.");
-  const term = normalize(query);
   const items = animeEntries(entries).filter(entry =>
-    (entry.externalMetadata && entry.source !== "AnimeFLV.at") || normalize([entry.title, entry.body, ...(entry.genres ?? [])].join(" ")).includes(term)
+    (entry.externalMetadata && entry.source !== "AnimeFLV.at") || matchesCatalogQuery(entry,query)
   );
   return collection(items, params, origin);
 }

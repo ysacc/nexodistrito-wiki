@@ -56,7 +56,7 @@ export default async function Home(){
           <span aria-hidden="true">▶</span>
         </a>
       </section>}
-      <Catalog entries={[...works,...external].map(({installments: _,...entry})=>entry)} showFormat={manga}/>
+      <Catalog entries={[...works,...external].map(({installments,...entry})=>({...entry,hasInstallments:Boolean(installments?.length)}))} showFormat={manga}/>
       {manga && <CDJapan/>}
     </main>
     <footer>NexoDistrito <a href="https://games.nexodistrito.lat">Arcade Nexus</a></footer>
