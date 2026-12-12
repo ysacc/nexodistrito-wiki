@@ -54,3 +54,7 @@ Si una portada externa no carga, la ficha muestra una tarjeta con el título. La
 ## Patrocinio en páginas de episodios
 
 Los episodios importados de AnimeFLV.at tienen una página intermedia con un enlace directo a la reproducción en el origen. Para activar un anuncio de patrocinio directo configura `ANIME_EPISODE_SPONSOR_NAME` y `ANIME_EPISODE_SPONSOR_URL` (HTTPS) en el servidor. Si ya existe un enlace afiliado válido en `CDJAPAN_AFFILIATE_URL`, se muestra como alternativa. El anuncio va etiquetado como publicidad y el botón para continuar está disponible desde que abre la página.
+
+## Piloto ShrinkMe
+
+Genera en la cuenta del editor un enlace que apunte a `https://anime.nexodistrito.lat/frecuencia-cero/capitulo-1.mp4` y configura la URL corta en `SHRINKME_FRECUENCIA_CERO_URL`. Se muestra una descarga opcional marcada como publicidad en la ficha del corto original. Sin un enlace válido, la opción se oculta. El reproductor del corto y los destinos de las fichas importadas siguen usando sus rutas habituales.

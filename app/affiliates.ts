@@ -29,3 +29,18 @@ export function animeSponsor() {
     ? { url:affiliate.url, title:"CDJapan", description:"Explora su catálogo. NexoDistrito puede recibir una comisión por las compras desde este enlace.", cta:"Explorar CDJapan" }
     : null;
 }
+
+export function shrinkMeOriginalLink() {
+  const configured = process.env.SHRINKME_FRECUENCIA_CERO_URL;
+  if (!configured) return null;
+
+  try {
+    const url = new URL(configured);
+    const supportedHosts = ["shrinkme.io", "www.shrinkme.io", "shrinkme.click", "www.shrinkme.click", "shrinki.cc"];
+    if (url.protocol === "https:" && supportedHosts.includes(url.hostname) &&
+        !url.username && !url.password && !url.port && /^\/[a-zA-Z0-9_-]{1,100}\/?$/.test(url.pathname)) {
+      return url.href;
+    }
+  } catch {}
+  return null;
+}

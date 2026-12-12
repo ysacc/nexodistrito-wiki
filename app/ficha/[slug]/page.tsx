@@ -1,3 +1,4 @@
+import { shrinkMeOriginalLink } from "../../affiliates";
 import { Installments } from "../../installments";
 import { animeProvider } from "../../api/v1/anime/provider.mjs";
 import { CatalogCover } from "../../catalog-cover";
@@ -29,6 +30,7 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
 }
 export default async function Detail(props:Props){
   const {entry,related}=await resolve(props);
+  const sponsoredDownload = entry.chapter==="video" && entry.slug==="frecuencia-cero" ? shrinkMeOriginalLink() : null;
   return <>
     <header><a className="brand" href="/">NexoDistrito / {entry.section}</a></header>
     <main className="detail">
@@ -69,6 +71,9 @@ export default async function Detail(props:Props){
             <source src="/frecuencia-cero/capitulo-1.mp4" type="video/mp4"/>
             <track src="/frecuencia-cero/capitulo-1.vtt" kind="captions" srcLang="es" label="Español" default/>
           </video>
+          {sponsoredDownload && <p>
+            <a className="chapter-cta" href={sponsoredDownload} rel="sponsored noopener noreferrer" target="_blank">Descargar el corto con publicidad ↗</a>
+          </p>}
           <details><summary>Leer transcripción</summary>{frequencyPanels.map(panel=><p key={panel.caption}>{panel.caption}</p>)}</details>
         </> : <div className="chapter-panels">
           {frequencyPanels.map((panel,index)=><figure key={panel.caption}>
