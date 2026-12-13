@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { animeEpisodeId } from "./episode-link.mjs";
+import { mangaChapterId } from "./manga-chapter-link.mjs";
 import type { Installment } from "./records";
 
 const pageSize = 24;
@@ -17,16 +18,16 @@ export function Installments({ items, anime, source, slug }: {
   const start = page * pageSize;
   const label = anime ? "Episodios" : "Capítulos";
 
-  return <section id="episodios" className="chapter source-installments" aria-labelledby="source-installments-title">
+  return <section id={anime ? "episodios" : "capitulos"} className="chapter source-installments" aria-labelledby="source-installments-title">
     <h2 id="source-installments-title">{label}</h2>
-    <p>{items.length} {label.toLowerCase()} · {anime?"Reproducción externa en "+source+".":"Los enlaces abren en "+source+"."}</p>
+    <p>{items.length} {label.toLowerCase()} · {anime?"Reproducción externa en "+source+".":"Selecciona un capítulo para continuar a "+source+"."}</p>
     <ul className="source-installment-list">
       {items.slice(start, start + pageSize).map(item => {
-        const episode = anime ? animeEpisodeId(item.url) : null;
-        const href = episode ? `/ficha/${slug}/episodio/${episode}` : item.url;
+        const id = anime ? animeEpisodeId(item.url) : mangaChapterId(item.url);
+        const href = id ? `/ficha/${slug}/${anime ? "episodio" : "leer"}/${id}` : item.url;
         return <li key={item.url}><a href={href}
-          target={episode ? undefined : "_blank"} rel={episode ? undefined : "noopener noreferrer nofollow"}>
-          {item.title} <span aria-hidden="true">{episode ? "→" : "↗"}</span>
+          target={id ? undefined : "_blank"} rel={id ? undefined : "noopener noreferrer nofollow"}>
+          {item.title} <span aria-hidden="true">{id ? "→" : "↗"}</span>
         </a></li>;
       })}
     </ul>
