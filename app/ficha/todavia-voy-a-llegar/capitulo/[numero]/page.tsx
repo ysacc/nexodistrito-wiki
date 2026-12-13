@@ -1,3 +1,4 @@
+import { MediaAd } from "../../../../media-ad";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -32,6 +33,7 @@ export default async function ChapterPage(props:Props) {
   return <div className="media-edition" data-edition="manga">
     <header className="media-header"><a className="brand" href="/">NexoDistrito / Manga</a></header>
     <main className="detail novel-reader">
+      <MediaAd edition={"manga"}/>
       <a href={work}>← Todavía voy a llegar</a>
       <article className="reading">
         <p className="label">Capítulo {chapter.number} de {chapters.length}</p>

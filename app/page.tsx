@@ -1,3 +1,4 @@
+import { MediaAd } from "./media-ad";
 import { Discovery } from "./discovery";
 import { EpisodeAds } from "./episode-ads";
 import { catalogAdsFor } from "./episode-ad-config";
@@ -51,7 +52,7 @@ export default async function Home(){
       <Catalog entries={[...works,...external].map(({installments,...entry})=> {
         const adultOnly = isAdultEntry(entry);
         return {...entry, adultOnly, ...(adultOnly ? {coverUrl:null, body:"", reference:""} : {}), installmentCount:installments?.length ?? 0};
-      })} showFormat={manga}>
+      })} showFormat={manga} advertising={<MediaAd edition={edition} placement="catalog"/>}>
         <section className="wiki-hero" aria-labelledby="edition-title">
           <div className="wiki-hero-copy">
             <h1 id="edition-title">{title} <span>en español</span></h1>
@@ -63,7 +64,6 @@ export default async function Home(){
             <a className="wiki-feature" href={manga ? "/ficha/"+featured.slug : "/ficha/"+featured.slug+"/episodio/1"}><span>{manga?"Leer obra original":"Ver corto original"}</span><strong>{featured.title}</strong></a>
           </div>
         </section>
-        <EpisodeAds units={ads.banner} preferBanner/>
         <Discovery entries={works} edition={edition}/>
         <EpisodeAds units={ads.native}/>
       </Catalog>

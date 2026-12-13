@@ -4,7 +4,7 @@ import { matchesCatalogQuery, normalizeCatalogText } from "./catalog-search.mjs"
 import { CatalogCover } from "./catalog-cover";
 import Image from "next/image";
 import type { Entry } from "./records";
-export function Catalog({entries,showFormat,children}:{entries:(Entry & {installmentCount:number})[];showFormat:boolean;children:ReactNode}) {
+export function Catalog({entries,showFormat,advertising,children}:{entries:(Entry & {installmentCount:number})[];showFormat:boolean;advertising:ReactNode;children:ReactNode}) {
   const [query,setQuery]=useState("");
   const [category,setCategory]=useState("");
   const [format,setFormat]=useState("");
@@ -30,6 +30,7 @@ export function Catalog({entries,showFormat,children}:{entries:(Entry & {install
     <a href="#catalog">Catálogo</a>
     {!query.trim() && <a href="#discovery-ranking">Ranking</a>}
   </form>
+  {advertising}
   {!query.trim() && children}
   <section className="wiki-catalog" id="catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title" tabIndex={-1}>{showFormat?"Catálogo":"Directorio de anime"}</h2>

@@ -1,3 +1,4 @@
+import { MediaAd } from "../../media-ad";
 import { isAdultEntry } from "../../age-rating.mjs";
 import { ageGate } from "../../age-gate";
 import { Installments } from "../../installments";
@@ -66,6 +67,7 @@ async function renderDetail(slug: string, confirmed = false) {
           {entry.body && <p>{entry.body}</p>}
         </div>
       </article>
+      <MediaAd edition={edition}/>
       {entry.chapter === "comic" && <span id="capitulo"/>}
       {inSite.length > 0 && <section id="leer-en-nexodistrito" className="chapter source-installments" aria-labelledby="reader-chapters-title">
         <h2 id="reader-chapters-title">Leer en NexoDistrito</h2>

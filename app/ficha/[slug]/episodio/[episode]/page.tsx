@@ -1,3 +1,4 @@
+import { MediaAd } from "../../../../media-ad";
 import { ageGate } from "../../../../age-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -35,6 +36,7 @@ async function renderContent(slug: string, episode: string, modo: string | undef
       <header className="media-header"><a className="brand" href="/">NexoDistrito / Anime</a></header>
       <main className="detail">
         <a href={back + "#capitulo"}>← {entry.title}</a>
+      <MediaAd edition={"anime"}/>
         <section className="chapter"><h1>Una luz encendida</h1><OriginalAnimePlayer/></section>
       </main>
     </div>;

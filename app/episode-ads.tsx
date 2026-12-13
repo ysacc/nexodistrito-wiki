@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type EpisodeAd = { key: string; src: string; format: "compact" | "wide" | "strip" | "native" };
 type Sponsor = { title: string; description: string; url: string; cta: string };
@@ -63,7 +63,7 @@ function DisplayUnit({ ad, onEmpty }: { ad: EpisodeAd; onEmpty: (key: string) =>
   </aside>;
 }
 
-export function EpisodeAds({ units, sponsor, preferBanner = false }: { units: EpisodeAd[]; sponsor?: Sponsor | null; preferBanner?: boolean }) {
+export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = null }: { units: EpisodeAd[]; sponsor?: Sponsor | null; preferBanner?: boolean; fallback?: ReactNode }) {
   const [allowed, setAllowed] = useState(false);
   const [fittingWidth, setFittingWidth] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
@@ -89,14 +89,14 @@ export function EpisodeAds({ units, sponsor, preferBanner = false }: { units: Ep
     };
   }, [units, sponsor]);
 
-  if (!allowed) return null;
+  if (!allowed) return fallback;
   const available = units.filter(unit => !failed.includes(unit.key));
   const banner = preferBanner && available.find(ad =>
     (ad.format === "wide" && fittingWidth >= 800) || (ad.format === "strip" && fittingWidth >= 520));
   const unit = banner || (fittingWidth >= 340 ? available.find(ad => ad.format === "compact") : undefined)
     || available.find(ad => ad.format === "native");
-  if (unit) return <DisplayUnit key={unit.key} ad={unit} onEmpty={markEmpty}/>;
-  if (!sponsor) return null;
+  if (unit) return <><DisplayUnit key={unit.key} ad={unit} onEmpty={markEmpty}/>{fallback}</>;
+  if (!sponsor) return fallback;
   return <aside className="gateway-ad gateway-sponsor" aria-label="Publicidad">
     <p>Publicidad</p><strong>{sponsor.title}</strong>
     <a href={sponsor.url} target="_blank" rel="sponsored noopener noreferrer">{sponsor.cta} ↗</a>

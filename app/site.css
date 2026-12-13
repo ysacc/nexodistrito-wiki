@@ -471,3 +471,26 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
   .discovery-recent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wiki-quick-search { grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+.media-ad { position: relative; margin-block: 14px; min-width: 0; }
+.media-ad .gateway-ad { margin-inline: auto; }
+.media-ad .gateway-ad-wide { width: min(728px, 100%); }
+.media-ad .gateway-ad-strip { width: min(468px, 100%); }
+.media-ad-page .gateway-ad-native { width: min(900px, 100%); }
+.media-ad-gateway { flex: 0 1 300px; width: min(300px, 100%); }
+.gateway-ad:not(.gateway-ad-pending) + .media-house-ad { display: none; }
+.media-house-ad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  max-width: 728px;
+  margin-inline: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.media-house-ad small { display: block; color: var(--accent); }
+.media-house-ad a { font-size: .9rem; }

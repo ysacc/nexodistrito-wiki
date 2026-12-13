@@ -1,6 +1,4 @@
-import { animeSponsor } from "./affiliates";
-import { EpisodeAds } from "./episode-ads";
-import { episodeAdsFor } from "./episode-ad-config";
+import { MediaAd } from "./media-ad";
 import { CatalogCover } from "./catalog-cover";
 import type { Entry } from "./records";
 
@@ -33,7 +31,7 @@ export function MediaGateway({ entry, title, back, href, action, external = fals
             </a>
           </div>
         </article>
-        <EpisodeAds units={episodeAdsFor(edition)} sponsor={edition === "anime" ? animeSponsor() : null}/>
+        <MediaAd edition={edition} placement="gateway"/>
       </div>
     </main>
     <div className="gateway-consent-host" data-nexo-consent-host/>

@@ -1,3 +1,4 @@
+import { MediaAd } from "./media-ad";
 import type { ReactNode } from "react";
 import { isAdultEntry } from "./age-rating.mjs";
 import type { Entry } from "./records";
@@ -17,6 +18,7 @@ export function ageGate(entry: Entry, reveal: () => Promise<ReactNode>) {
         <a href="/#catalog">Regresar</a>
       </div>
       <a className="age-gate-privacy" href="https://games.nexodistrito.lat/privacidad/">Política de privacidad</a>
+      <MediaAd edition={entry.section === "Manga" ? "manga" : "anime"} placement="notice"/>
     </main>
   </div></AgeConfirmation>;
 }

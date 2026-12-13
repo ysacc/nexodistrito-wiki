@@ -1,3 +1,4 @@
+import { MediaAd } from "../../../../media-ad";
 import { ageGate } from "../../../../age-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -38,6 +39,7 @@ async function renderContent(slug: string, capitulo: string, modo: string | unde
     <header className="media-header"><a className="brand" href="/">NexoDistrito / Manga</a></header>
     <main className="detail">
       <a href={list}>← Todos los capítulos</a>
+      <MediaAd edition={"manga"}/>
       <article className="chapter" aria-labelledby="manga-reader-title">
         <p className="label">{entry.title}</p>
         <h1 id="manga-reader-title">{inline.title}</h1>
