@@ -58,7 +58,7 @@ export default async function Home(){
           <h2 id="originals-title">Ver en NexoDistrito</h2>
           <p>Cortos originales con subtítulos en español.</p>
         </div>
-        <a className="anime-episode" href={"/ficha/"+featured.slug+"#capitulo"}>
+        <a className="anime-episode" href={"/ficha/"+featured.slug+"/episodio/1"}>
           <Image src={"/covers/"+featured.slug+".webp"} alt="" width={160} height={96} sizes="110px"/>
           <span><strong>{featured.title}</strong><small>Capítulo 1 · Ver ahora</small></span>
           <span aria-hidden="true">▶</span>

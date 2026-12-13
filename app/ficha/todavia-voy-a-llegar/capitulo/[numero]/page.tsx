@@ -29,8 +29,8 @@ export default async function ChapterPage(props:Props) {
   const schema = {"@context":"https://schema.org","@type":"Chapter",name:chapter.title,
     position:chapter.number,inLanguage:"es-PE",url:origin+path+chapter.number,
     isPartOf:{"@type":"Book",name:"Todavía voy a llegar",url:origin+work}};
-  return <>
-    <header><a className="brand" href="/">NexoDistrito / Manga</a></header>
+  return <div className="media-edition" data-edition="manga">
+    <header className="media-header"><a className="brand" href="/">NexoDistrito / Manga</a></header>
     <main className="detail novel-reader">
       <a href={work}>← Todavía voy a llegar</a>
       <article className="reading">
@@ -47,5 +47,5 @@ export default async function ChapterPage(props:Props) {
         {chapter.number<chapters.length && <a href={path+(chapter.number+1)} rel="next">Capítulo siguiente →</a>}
       </nav>
     </main>
-  </>;
+  </div>;
 }

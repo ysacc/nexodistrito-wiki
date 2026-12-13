@@ -1,8 +1,6 @@
-import { shrinkMeOriginalLink } from "../../affiliates";
 import { Installments } from "../../installments";
 import { animeProvider } from "../../api/v1/anime/provider.mjs";
 import { CatalogCover } from "../../catalog-cover";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { entries } from "../../records";
@@ -10,7 +8,6 @@ import novel from "../../la-bajada.json";
 import { CDJapan } from "../../cdjapan";
 import { mangaChapterId } from "../../manga-chapter-link.mjs";
 import { mangaReaderChapters } from "../../manga-reader";
-import { frequencyPanels } from "../../chapters";
 import { site } from "../../site";
 
 type Props={params:Promise<{slug:string}>};
@@ -40,36 +37,22 @@ export default async function Detail(props:Props){
   const externalInstallments = entry.section==="Manga"
     ? entry.installments?.filter(item=>!localIds.has(mangaChapterId(item.url) ?? ""))
     : entry.installments;
-  const chapterList = inSite.length ? "#leer-en-nexodistrito" : "#capitulos";
-  const sponsoredDownload = entry.chapter==="video" && entry.slug==="frecuencia-cero" ? shrinkMeOriginalLink() : null;
-  return <>
-    <header><a className="brand" href="/">NexoDistrito / {entry.section}</a></header>
-    <main className="detail">
-      <a href="/">← Volver a la portada</a>
-      <article className="reading">
-        <p className="label">{entry.format||entry.section} · {entry.summary}</p>
-        <h1>{entry.title}</h1>
-        {entry.externalMetadata
-          ? <CatalogCover className="work-art" src={entry.coverUrl} title={entry.title}/>
-          : <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>}
-        <p>{entry.body}</p>
-        {entry.chapter
-          ? <p><a className="chapter-cta" href={entry.chapter==="comic" && inSite.length ? chapterList : "#capitulo"}>{entry.chapter==="video"?"Ver el corto":entry.chapter==="novel"?"Ver capítulos":"Ver capítulo"}</a></p>
-          : entry.section==="Manga" ? <>
-            {entry.externalMetadata && <p>Ficha de catálogo de {entry.source}.</p>}
-            {Boolean(inSite.length || entry.installments?.length || entry.reference) &&
-              <p><a className="chapter-cta" href={chapterList}>Ver capítulos</a></p>}
-          </>
-          : entry.externalMetadata ? <>
-            <p>Ficha de catálogo de {entry.source}.</p>
-            {entry.installments?.length ? <p><a className="chapter-cta" href="#episodios">Ver episodios</a></p>
-              : entry.reference ? <p><a className="chapter-cta" href={entry.reference} target="_blank" rel="noopener noreferrer nofollow">Consultar disponibilidad en {entry.source}</a></p>
-              : null}
-          </> : <section className="anime-watch" aria-label="Dónde ver">
-            <a className="chapter-cta" href={entry.reference}>Ver en {entry.source}</a>
-            <p>Consulta el audio y los subtítulos disponibles para tu región en la plataforma.</p>
-          </section>}
+  const edition = entry.section === "Manga" ? "manga" : "anime";
+  const cover = entry.externalMetadata ? entry.coverUrl : `/covers/${entry.slug}.webp`;
+  const back = `/ficha/${entry.slug}`;
+  return <div className="media-edition" data-edition={edition}>
+    <header className="media-header"><a className="brand" href="/">NexoDistrito / {entry.section}</a></header>
+    <main className="detail media-series">
+      <a className="media-back" href="/">← Volver a la portada</a>
+      <article className="media-series-card">
+        <CatalogCover className="media-poster" src={cover} title={entry.title}/>
+        <div>
+          <p className="label">{entry.format || entry.section} · {entry.summary}</p>
+          <h1>{entry.title}</h1>
+          {entry.body && <p>{entry.body}</p>}
+        </div>
       </article>
+      {entry.chapter === "comic" && <span id="capitulo"/>}
       {inSite.length > 0 && <section id="leer-en-nexodistrito" className="chapter source-installments" aria-labelledby="reader-chapters-title">
         <h2 id="reader-chapters-title">Leer en NexoDistrito</h2>
         <ul className="source-installment-list">{inSite.map(chapter=><li key={chapter.id}>
@@ -78,39 +61,24 @@ export default async function Detail(props:Props){
       </section>}
       {Boolean(externalInstallments?.length) && <Installments
         items={externalInstallments!} slug={entry.slug} anime={entry.section==="Anime"} source={entry.source}/>}
-      {entry.section==="Manga" && !entry.chapter && !entry.installments?.length && entry.reference &&
-        <section id="capitulos" className="chapter source-installments" aria-labelledby="manga-source-title">
-          <h2 id="manga-source-title">Capítulos de {entry.title}</h2>
-          <p>Consulta los capítulos disponibles para tu región en {entry.source}. La lectura se abre en otra pestaña.</p>
-          <a className="chapter-cta" href={entry.reference} target="_blank"
-            rel={entry.externalMetadata ? "noopener noreferrer nofollow" : "noopener noreferrer"}>
-            Ver en {entry.source} ↗
-          </a>
+      {!entry.chapter && !entry.installments?.length && entry.reference.startsWith("https://") &&
+        <section id={edition === "anime" ? "episodios" : "capitulos"} className="chapter source-installments" aria-labelledby="media-source-title">
+          <h2 id="media-source-title">{edition === "anime" ? "Episodios" : "Capítulos"}</h2>
+          <ul className="source-installment-list"><li><a href={back + "/continuar"}>
+            Disponibilidad en {entry.source} <span aria-hidden="true">→</span>
+          </a></li></ul>
         </section>}
       {entry.chapter==="novel" && <section id="capitulo" className="chapter" aria-labelledby="novel-title">
-        <h2 id="novel-title">La bajada</h2>
-        <ol className="chapter-list">{novel.map(chapter=><li key={chapter.number}>
-          <a href={"/ficha/"+entry.slug+"/capitulo/"+chapter.number}>{chapter.title}</a>
-        </li>)}</ol>
+        <h2 id="novel-title">Capítulos</h2>
+        <ul className="source-installment-list">{novel.map(chapter=><li key={chapter.number}>
+          <a href={`${back}/continuar?capitulo=${chapter.number}`}>{chapter.title} <span aria-hidden="true">→</span></a>
+        </li>)}</ul>
       </section>}
-      {entry.chapter && entry.chapter!=="novel" && <section className="chapter" id="capitulo" aria-labelledby="chapter-title">
-        <p className="label">Capítulo 1</p>
-        <h2 id="chapter-title">Una luz encendida</h2>
-        {entry.chapter==="video" ? <>
-          <video controls playsInline preload="metadata" poster="/covers/frecuencia-cero.webp" aria-label="Frecuencia Cero, capítulo uno">
-            <source src="/frecuencia-cero/capitulo-1.mp4" type="video/mp4"/>
-            <track src="/frecuencia-cero/capitulo-1.vtt" kind="captions" srcLang="es" label="Español" default/>
-          </video>
-          {sponsoredDownload && <p>
-            <a className="chapter-cta" href={sponsoredDownload} rel="sponsored noopener noreferrer" target="_blank">Descargar el corto con publicidad ↗</a>
-          </p>}
-          <details><summary>Leer transcripción</summary>{frequencyPanels.map(panel=><p key={panel.caption}>{panel.caption}</p>)}</details>
-        </> : <div className="chapter-panels">
-          {frequencyPanels.map((panel,index)=><figure key={panel.caption}>
-            <Image src={"/frecuencia-cero/vineta-"+(index+1)+".webp"} alt={panel.alt} width={720} height={720} sizes="(max-width: 720px) 92vw, 680px"/>
-            <figcaption>{panel.caption}</figcaption>
-          </figure>)}
-        </div>}
+      {entry.chapter==="video" && <section className="chapter" id="capitulo" aria-labelledby="chapter-title">
+        <h2 id="chapter-title">Episodios</h2>
+        <ul className="source-installment-list"><li>
+          <a href={back + "/episodio/1"}>Una luz encendida <span aria-hidden="true">→</span></a>
+        </li></ul>
       </section>}
       {entry.section==="Manga" && <CDJapan/>}
       <section aria-labelledby="related">
@@ -118,5 +86,5 @@ export default async function Detail(props:Props){
         <ul>{related.map(item=><li key={item.slug}><a href={"/ficha/"+item.slug}>{item.title}</a></li>)}</ul>
       </section>
     </main>
-  </>;
+  </div>;
 }

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CatalogCover } from "../../../../catalog-cover";
+import { MediaGateway } from "../../../../media-gateway";
 import { mangaChapterId } from "../../../../manga-chapter-link.mjs";
 import { entries } from "../../../../records";
 import { mangaReaderChapters } from "../../../../manga-reader";
 import { site } from "../../../../site";
 
-type Props = { params: Promise<{ slug: string; capitulo: string }> };
+type Props = { params: Promise<{ slug: string; capitulo: string }>; searchParams: Promise<{ modo?: string }> };
 export const metadata: Metadata = { title: "Ver capítulo · NexoDistrito Manga", robots: { index: false, follow: true } };
 
-export default async function ChapterPage({ params }: Props) {
-  const [{ slug, capitulo }, current] = await Promise.all([params, site()]);
+export default async function ChapterPage({ params, searchParams }: Props) {
+  const [{ slug, capitulo }, current, { modo }] = await Promise.all([params, site(), searchParams]);
   if (!current.allowed || current.name !== "manga") notFound();
 
   const entry = entries.find(item => item.slug === slug && item.section === "Manga");
@@ -19,8 +19,10 @@ export default async function ChapterPage({ params }: Props) {
   const index = available.findIndex(item => item.id === capitulo);
   const inline = available[index];
   const list = `/ficha/${entry.slug}#leer-en-nexodistrito`;
-  if (inline) return <>
-    <header><a className="brand" href="/">NexoDistrito / Manga</a></header>
+  if (inline && modo !== "lector") return <MediaGateway entry={entry} title={inline.title} back={list}
+    href={`/ficha/${slug}/leer/${capitulo}?modo=lector`} action="Abrir lector"/>;
+  if (inline) return <div className="media-edition" data-edition="manga">
+    <header className="media-header"><a className="brand" href="/">NexoDistrito / Manga</a></header>
     <main className="detail">
       <a href={list}>← Todos los capítulos</a>
       <article className="chapter" aria-labelledby="manga-reader-title">
@@ -35,31 +37,16 @@ export default async function ChapterPage({ params }: Props) {
         </div>
       </article>
       <nav className="chapter-navigation" aria-label="Navegación de capítulos">
-        {available[index - 1] && <a href={`/ficha/${slug}/leer/${available[index - 1].id}`} rel="prev">← Anterior</a>}
+        {available[index - 1] && <a href={`/ficha/${slug}/leer/${available[index - 1].id}?modo=lector`} rel="prev">← Anterior</a>}
         <a href={list}>Todos los capítulos</a>
-        {available[index + 1] && <a href={`/ficha/${slug}/leer/${available[index + 1].id}`} rel="next">Siguiente →</a>}
+        {available[index + 1] && <a href={`/ficha/${slug}/leer/${available[index + 1].id}?modo=lector`} rel="next">Siguiente →</a>}
       </nav>
     </main>
-  </>;
+  </div>;
 
   const chapter = entry.installments?.find(item => mangaChapterId(item.url) === capitulo);
   if (!chapter) notFound();
 
-  return <>
-    <header><a className="brand" href="/">NexoDistrito / Manga</a></header>
-    <main className="detail">
-      <a href={`/ficha/${entry.slug}#capitulos`}>← Todos los capítulos</a>
-      <article className="reading episode-stop">
-        <CatalogCover className="work-art" title={entry.title} src={entry.coverUrl}/>
-        <div>
-          <p className="label">{entry.title}</p>
-          <h1>{chapter.title}</h1>
-          <p>La lectura se abre en otra pestaña en {entry.source}.</p>
-          <a className="chapter-cta" href={chapter.url} target="_blank" rel="noopener noreferrer nofollow">
-            Continuar a {entry.source} ↗
-          </a>
-        </div>
-      </article>
-    </main>
-  </>;
+  return <MediaGateway entry={entry} title={chapter.title} back={`/ficha/${entry.slug}#capitulos`}
+    href={chapter.url} action={`Continuar a ${entry.source}`} external/>;
 }
