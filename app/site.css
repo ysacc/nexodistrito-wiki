@@ -4,21 +4,43 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 
 .wiki{--accent:#e4c9ff;--surface:#1b1929;--outline:#4d4265;background:radial-gradient(ellipse at 65% 0,#2f2149 0,transparent 52%);min-height:100vh}
 .wiki[data-edition=manga]{--accent:#ffce9f;--surface:#261b29;--outline:#644c65;background:radial-gradient(ellipse at 68% 0,#492940 0,transparent 52%)}
-.wiki main,.wiki footer,.wiki .wiki-bar{width:min(1260px,calc(100% - 48px))}
-.wiki .wiki-bar{gap:16px;padding:20px 0}
+.wiki main,.wiki footer,.wiki .wiki-bar{width:min(100rem,calc(100% - 2 * clamp(14px,3.4vw,64px)))}
+.wiki .wiki-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;padding:14px 0}
+.wiki .wiki-bar .nexo-account{justify-self:end}
 .wiki .brand{text-decoration:none;display:flex;align-items:center;gap:8px;letter-spacing:-.03em}
 .brand-icon{display:grid;place-items:center;background:var(--accent);color:#201525;border-radius:9px;width:31px;height:31px}
 .wiki .brand small{font-size:.66rem;color:#c9bfd7;margin-left:5px}
 .wiki nav a{padding:7px 10px;border-radius:9px;text-decoration:none}
 .wiki nav [aria-current=page]{background:var(--surface);color:var(--accent)}
-.wiki-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:30px;margin:26px 0 35px;overflow:hidden;border:1px solid var(--outline);border-radius:20px;background:#191625}
-.wiki-hero-copy{padding:clamp(18px,5vw,55px)}
-.wiki-hero h1{font-size:clamp(2.6rem,7vw,5.9rem);margin:0;letter-spacing:-.075em}
-.wiki-hero p{margin:18px 0 22px;max-width:35ch;color:#e0d8eb}
+.wiki-hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);
+  overflow:hidden;
+  margin:20px 0 24px;
+  border:1px solid var(--outline);
+  border-radius:18px;
+  background:var(--surface);
+}
+.wiki-hero-copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:clamp(290px,28vw,480px);
+  padding:clamp(18px,3.3vw,52px);
+}
+.wiki-hero h1{
+  font-size:clamp(2.1rem,4.15vw,4.5rem);
+  line-height:1.03;
+  letter-spacing:-.055em;
+  margin:0;
+}
+.wiki-hero h1 span{display:block;color:var(--accent)}
+.wiki-hero p{margin:12px 0 16px;max-width:36ch;color:#e0d8eb}
 .wiki-primary{display:inline-block;background:var(--accent);color:#201525;text-decoration:none;font-weight:780;padding:10px 16px;border-radius:9px}
 .wiki-primary:hover{color:#201525;background:#fff5ff}
-.wiki-hero-art{position:relative;min-height:300px;height:100%;overflow:hidden}
-.wiki-hero-art img{width:100%;height:100%;min-height:300px;object-fit:cover;display:block}
+.wiki-hero-art{position:relative;min-width:0;overflow:hidden}
+.wiki-hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
 .wiki-feature{position:absolute;inset:auto 14px 14px;display:grid;gap:2px;background:#171425ed;border:1px solid #bfa8cf88;border-radius:11px;padding:10px 14px;text-decoration:none}
 .wiki-feature span{font-size:.75rem;color:var(--accent)}
 .wiki-search{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
@@ -35,10 +57,11 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .wiki-card h3{font-size:1.25rem}
 .wiki-card-link{margin-top:auto;padding-top:8px;color:var(--accent);font-weight:700}
 @media(max-width:760px){
-  .wiki main,.wiki footer,.wiki .wiki-bar{width:calc(100% - 28px)}
-  .wiki .wiki-bar nav{gap:4px;font-size:.88rem}
-  .wiki-hero{grid-template-columns:1fr;gap:0;margin-top:14px}
-  .wiki-hero-art,.wiki-hero-art img{min-height:210px;max-height:270px}
+  .wiki .wiki-bar{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .wiki .wiki-bar nav{grid-column:1 / -1;grid-row:2;gap:4px;font-size:.88rem}
+  .wiki-hero{grid-template-columns:1fr;margin-top:14px}
+  .wiki-hero-copy{min-height:0;padding:20px}
+  .wiki-hero-art{min-height:clamp(180px,48vw,270px)}
 }
 .wiki-works{grid-template-columns:repeat(auto-fill,minmax(min(100%,202px),1fr))}
 .wiki-card{padding:0;gap:0;border-top-width:1px;overflow:hidden}
@@ -69,16 +92,8 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .editorial-link { margin-block: 22px; padding: 18px; border: 1px solid #57446d; border-radius: 12px; background: #242033; }
 .editorial-link h2 { margin-block: 0 6px; }
 
-.anime-originals { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:1rem; align-items:center; padding:clamp(.9rem,2vw,1.5rem); margin-block:1.25rem; border:1px solid var(--outline); border-radius:1rem; background:var(--surface); }
-.anime-originals h2,.anime-originals p { margin:.25rem 0; }
-.anime-episode { display:grid; grid-template-columns:clamp(64px,18vw,110px) minmax(0,1fr) auto; gap:.7rem; align-items:center; padding:.5rem .75rem .5rem .5rem; border:1px solid var(--outline); border-radius:.75rem; text-decoration:none; }
-.anime-episode:hover { border-color:var(--accent); }
-.anime-episode img { width:100%; height:auto; aspect-ratio:1.6; object-fit:cover; border-radius:.45rem; }
-.anime-episode strong,.anime-episode small { display:block; }
-.anime-episode small,.wiki-card-body .anime-availability { color:var(--accent); }
+.wiki-card-body .anime-availability { color:var(--accent); }
 .anime-filters { display:flex; flex-wrap:wrap; gap:.45rem; }
-.anime-watch p { font-size:.9rem; }
-@media(max-width:600px) { .anime-originals { grid-template-columns:minmax(0,1fr); } }
 
 .catalog-cover-placeholder {
   display: grid;
