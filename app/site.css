@@ -2,8 +2,8 @@
 
 select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;border-radius:8px;padding:9px;min-width:160px}select:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.detail{padding:30px 0 58px}.reading{margin:20px 0 36px;padding:clamp(20px,5vw,52px)}.reading h1{font-size:clamp(2.15rem,7vw,5rem);line-height:1.05;max-width:860px}.reading p{max-width:65ch}.detail li+li{margin-top:8px}
 
-.wiki{--accent:#e4c9ff;--surface:#1b1929;--outline:#4d4265;background:radial-gradient(ellipse at 65% 0,#2f2149 0,transparent 52%);min-height:100vh}
-.wiki[data-edition=manga]{--accent:#ffce9f;--surface:#261b29;--outline:#644c65;background:radial-gradient(ellipse at 68% 0,#492940 0,transparent 52%)}
+.wiki{--accent:#e4c9ff;--surface:#1b1929;--outline:#4d4265;min-height:100vh}
+.wiki[data-edition=manga]{--accent:#ffce9f;--surface:#261b29;--outline:#644c65}
 .wiki main,.wiki footer,.wiki .wiki-bar{width:min(100rem,calc(100% - 2 * clamp(14px,3.4vw,64px)))}
 .wiki .wiki-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;padding:14px 0}
 .wiki .wiki-bar .nexo-account{justify-self:end}
@@ -133,13 +133,11 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
   --surface:#1c192a;
   --outline:#4d4265;
   min-height:100dvh;
-  background:radial-gradient(ellipse at 75% 0,#30234c 0,transparent 57%);
 }
 .media-edition[data-edition=manga] {
   --accent:#ffd1a8;
   --surface:#241c2a;
   --outline:#5d4761;
-  background:radial-gradient(ellipse at 75% 0,#3b243d 0,transparent 57%);
 }
 .media-edition .media-header,
 .media-series,
@@ -273,3 +271,71 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
   cursor: pointer;
 }
 .age-gate-privacy { font-size: .85rem; }
+
+/* The home and media pages share each edition's viewport background. */
+:is(.wiki, .media-edition) {
+  isolation: isolate;
+  min-height: 100svh;
+  background: #10111e;
+}
+
+:is(.wiki, .media-edition)[data-edition="manga"] {
+  background: #19121c;
+}
+
+:is(.wiki, .media-edition)::before,
+:is(.wiki, .media-edition)::after {
+  position: fixed;
+  content: "";
+  pointer-events: none;
+}
+
+:is(.wiki, .media-edition)::before {
+  z-index: -2;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 27% 24%, #7633b2a8, transparent 48%),
+    radial-gradient(ellipse at 85% 28%, #1a70a58c, transparent 43%),
+    radial-gradient(ellipse at 62% 87%, #ab316b7a, transparent 47%);
+  animation: anime-aurora 23s ease-in-out infinite alternate;
+}
+
+:is(.wiki, .media-edition)::after {
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 22%, #dac6fb9e 0 1px, transparent 2px) 0 0 / 131px 157px,
+    radial-gradient(circle at 66% 74%, #a6def56b 0 1px, transparent 2px) 0 0 / 203px 193px;
+  opacity: .44;
+}
+
+:is(.wiki, .media-edition)[data-edition="manga"]::before {
+  background:
+    radial-gradient(ellipse at 76% 21%, #be62498c, transparent 43%),
+    radial-gradient(ellipse at 20% 35%, #912b65ae, transparent 48%),
+    radial-gradient(ellipse at 56% 87%, #79558f79, transparent 42%);
+  animation: manga-dusk 20s ease-in-out infinite alternate;
+}
+
+:is(.wiki, .media-edition)[data-edition="manga"]::after {
+  background: radial-gradient(circle, #f6b093 0 .7px, transparent 1.3px) 0 0 / 8px 8px;
+  mask-image: linear-gradient(132deg, #000, transparent 38%, transparent 59%, #000);
+  opacity: .12;
+}
+
+@keyframes anime-aurora {
+  from { transform: translate3d(-4%, -2%, 0) scale(1.02); }
+  to { transform: translate3d(6%, 4%, 0) scale(1.13); }
+}
+
+@keyframes manga-dusk {
+  from { transform: translate3d(5%, -4%, 0) scale(1.04); }
+  to { transform: translate3d(-6%, 4%, 0) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.wiki, .media-edition)::before,
+  :is(.wiki, .media-edition)[data-edition="manga"]::before {
+    animation: none;
+  }
+}
