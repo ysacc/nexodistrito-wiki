@@ -65,7 +65,9 @@ Para habilitar hasta tres banners de 300 × 250, configura en Vercel
 `ANIME_EPISODE_ADSTERRA_1_URL`, `ANIME_EPISODE_ADSTERRA_2_URL` y
 `ANIME_EPISODE_ADSTERRA_3_URL` con la URL HTTPS del script de cada unidad
 aprobada para `anime.nexodistrito.lat`. Cada variable es opcional.
-Los banners se cargan tras aceptar publicidad y se retiran al revocar ese permiso.
+Para el banner 728 × 90 usa `ANIME_EPISODE_ADSTERRA_WIDE_URL` y
+para Native Banner usa `ANIME_EPISODE_ADSTERRA_NATIVE_URL`.
+El banner ancho se carga solo cuando cabe. Los banners se cargan tras aceptar publicidad y se retiran al revocar ese permiso.
 
 ### Páginas de manga para el lector
 

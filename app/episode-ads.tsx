@@ -1,23 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export type EpisodeAd = { key: string; src: string };
+export type EpisodeAd = { key: string; src: string; format: "compact" | "wide" | "native" };
+const dimensions = { compact: { width: 300, height: 250 }, wide: { width: 728, height: 90 } };
 type ConsentWindow = Window & {
   nexoConsent?: { current: () => { advertising?: boolean } | null };
 };
 
 function frameDocument(ad: EpisodeAd) {
-  const options = JSON.stringify({ key: ad.key, format: "iframe", height: 250, width: 300, params: {} });
   const src = ad.src.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+  const loader = `<script data-cfasync="false" src="${src}"></script>`;
+  const content = ad.format === "native"
+    ? `<div id="container-${ad.key}"></div><script async data-cfasync="false" src="${src}"></script>`
+    : `<script>window.atOptions=${JSON.stringify({ key: ad.key, format: "iframe", ...dimensions[ad.format], params: {} })}</script>${loader}`;
   return `<!doctype html><html lang="es"><meta charset="utf-8">
-    <style>html,body{margin:0;overflow:hidden;background:transparent}</style>
-    <script>window.atOptions=${options}</script>
-    <script data-cfasync="false" src="${src}"></script></html>`;
+    <style>html,body{margin:0;overflow:hidden;background:transparent}</style>${content}</html>`;
 }
 
 export function EpisodeAds({ units }: { units: EpisodeAd[] }) {
   const [allowed, setAllowed] = useState(false);
+  const [width, setWidth] = useState(0);
+  const region = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const element = region.current;
+    if (!allowed || !element) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [allowed]);
 
   useEffect(() => {
     if (!units.length) return;
@@ -36,12 +48,15 @@ export function EpisodeAds({ units }: { units: EpisodeAd[] }) {
   }, [units]);
 
   if (!allowed) return null;
-  return <aside className="episode-ad-grid" aria-label="Publicidad">
-    {units.map(ad => <div className="episode-ad" key={ad.key}>
-      <p>Publicidad</p>
-      <iframe title="Publicidad de Adsterra" loading="lazy" width={300} height={250}
-        referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-popups"
-        srcDoc={frameDocument(ad)} />
-    </div>)}
+  return <aside className="episode-ad-grid" aria-label="Publicidad" ref={region}>
+    {units.filter(ad => width >= (ad.format === "native" ? 1 : dimensions[ad.format].width)).map(ad => {
+      const size = ad.format === "native" ? { width: "100%", height: 300 } : dimensions[ad.format];
+      return <div className={`episode-ad episode-ad--${ad.format}`} key={ad.key}>
+        <p>Publicidad</p>
+        <iframe title="Publicidad de Adsterra" loading="lazy" {...size}
+          referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-popups"
+          srcDoc={frameDocument(ad)} />
+      </div>;
+    })}
   </aside>;
 }

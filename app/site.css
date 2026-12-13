@@ -131,3 +131,6 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .manga-reader-pages { max-width: 820px; margin-inline: auto; }
 .manga-reader-pages img { display: block; width: 100%; height: auto; }
 #leer-en-nexodistrito { scroll-margin-top: 80px; }
+
+.episode-ad-grid:empty { margin: 0; }
+.episode-ad--wide, .episode-ad--native { grid-column: 1 / -1; }
