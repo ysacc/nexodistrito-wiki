@@ -23,10 +23,13 @@ async function resolve({params}:Props){
 }
 export async function generateMetadata(props:Props):Promise<Metadata>{
   const {entry,origin}=await resolve(props);
-  const title=entry.title+" · NexoDistrito";
+  const title=entry.title+" | "+entry.section+" · NexoDistrito";
   const canonical=origin+"/ficha/"+entry.slug;
-  return {title,description:entry.body,alternates:{canonical},
-    openGraph:{title,description:entry.body,url:canonical,type:"website",images:entry.externalMetadata ? (entry.coverUrl ? [{url:entry.coverUrl}] : []) : [{url:origin+"/covers/"+entry.slug+".webp"}]}};
+  const description=entry.body.trim() || [entry.title,entry.format || entry.section,entry.summary].join(" · ");
+  const images=entry.externalMetadata ? (entry.coverUrl ? [entry.coverUrl] : []) : [origin+"/covers/"+entry.slug+".webp"];
+  return {title,description,alternates:{canonical},
+    openGraph:{title,description,url:canonical,type:"website",locale:"es_PE",images},
+    twitter:{card:images.length?"summary_large_image":"summary",title,description,images}};
 }
 export default async function Detail(props:Props){
   const {entry,related}=await resolve(props);

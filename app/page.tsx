@@ -8,18 +8,26 @@ import { notFound } from "next/navigation";
 import { site } from "./site";
 
 export async function generateMetadata():Promise<Metadata>{
-  const {name,origin,allowed}=await site();
+  const {name,origin,allowed,indexable}=await site();
   if(!allowed)notFound();
-  return {title:(name==="manga"?"Manga y manhwa":"Anime")+" · NexoDistrito",
-    description:name==="manga"?"Lee Todavía voy a llegar, explora manga y manhwa en español y consulta ediciones oficiales.":"Explora anime en español y mira el corto original Frecuencia Cero.",
-    alternates:{canonical:origin+"/"}};
+  const manga=name==="manga";
+  const title=manga?"Manga y manhwa en español | NexoDistrito":"Catálogo de anime en español | NexoDistrito";
+  const description=manga
+    ?"Explora el catálogo de manga y manhwa, consulta ediciones oficiales y lee los capítulos originales de Todavía voy a llegar."
+    :"Descubre series de anime por género, consulta dónde verlas y mira Frecuencia Cero, un corto original con subtítulos en español.";
+  const url=origin+"/";
+  const image=origin+(manga?"/covers/todavia-voy-a-llegar.webp":"/anime-editorial.webp");
+  return {title,description,alternates:{canonical:url},
+    robots:{index:indexable,follow:true},
+    openGraph:{type:"website",title,description,url,locale:"es_PE",images:[image]},
+    twitter:{card:"summary_large_image",title,description,images:[image]}};
 }
 
 export default async function Home(){
   const {name,allowed}=await site();
   if(!allowed)notFound();
   const manga=name==="manga";
-  const title=manga?"Manga y manhwa":"Anime";
+  const title=manga?"Manga y manhwa en español":"Catálogo de anime en español";
   const works=entries.filter(entry=>entry.section===(manga?"Manga":"Anime"));
   const featured=works.find(entry=>entry.slug===(manga?"todavia-voy-a-llegar":"frecuencia-cero"))!;
   const external = manga ? [] : await animeProvider.catalog();
@@ -59,6 +67,6 @@ export default async function Home(){
       <Catalog entries={[...works,...external].map(({installments,...entry})=>({...entry,hasInstallments:Boolean(installments?.length)}))} showFormat={manga}/>
       {manga && <CDJapan/>}
     </main>
-    <footer>NexoDistrito <a href="https://games.nexodistrito.lat">Arcade Nexus</a></footer>
+    <footer><a href="https://nexodistrito.lat/">NexoDistrito</a> <a href="https://games.nexodistrito.lat/">Arcade Nexus</a> <a href="https://wikigames.nexodistrito.lat/">WikiGames</a></footer>
   </div>;
 }
