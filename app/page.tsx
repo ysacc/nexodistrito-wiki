@@ -1,3 +1,6 @@
+import { Discovery } from "./discovery";
+import { EpisodeAds } from "./episode-ads";
+import { catalogAdsFor } from "./episode-ad-config";
 import { isAdultEntry } from "./age-rating.mjs";
 import { animeProvider } from "./api/v1/anime/provider.mjs";
 import type { Metadata } from "next";
@@ -32,6 +35,8 @@ export default async function Home(){
   const works=entries.filter(entry=>entry.section===(manga?"Manga":"Anime"));
   const featured=works.find(entry=>entry.slug===(manga?"todavia-voy-a-llegar":"frecuencia-cero"))!;
   const external = manga ? [] : await animeProvider.catalog();
+  const edition = manga ? "manga" : "anime";
+  const ads = catalogAdsFor(edition);
   return <div className="wiki" data-edition={name}>
     <header className="wiki-bar">
       <a className="brand" href="/"><span className="brand-icon" aria-hidden="true">N</span> NexoDistrito <small>WIKI</small></a>
@@ -43,21 +48,25 @@ export default async function Home(){
       </nav>
     </header>
     <main>
-      <section className="wiki-hero" aria-labelledby="edition-title">
-        <div className="wiki-hero-copy">
-          <h1 id="edition-title">{title} <span>en español</span></h1>
-          <p>{manga?"Descubre manga y manhwa, encuentra ediciones oficiales y lee historias originales.":"Descubre series, encuentra plataformas oficiales y mira cortos originales."}</p>
-          <a className="wiki-primary" href="#catalog">Explorar catálogo</a>
-        </div>
-        <div className="wiki-hero-art">
-          <Image src={manga?"/covers/todavia-voy-a-llegar.webp":"/anime-editorial.webp"} alt="" width={768} height={512} priority sizes="(max-width: 760px) 100vw, 48vw"/>
-          <a className="wiki-feature" href={manga ? "/ficha/"+featured.slug : "/ficha/"+featured.slug+"/episodio/1"}><span>{manga?"Leer obra original":"Ver corto original"}</span><strong>{featured.title}</strong></a>
-        </div>
-      </section>
       <Catalog entries={[...works,...external].map(({installments,...entry})=> {
         const adultOnly = isAdultEntry(entry);
-        return {...entry, adultOnly, ...(adultOnly ? {coverUrl:null, body:"", reference:""} : {}), hasInstallments:Boolean(installments?.length)};
-      })} showFormat={manga}/>
+        return {...entry, adultOnly, ...(adultOnly ? {coverUrl:null, body:"", reference:""} : {}), installmentCount:installments?.length ?? 0};
+      })} showFormat={manga}>
+        <section className="wiki-hero" aria-labelledby="edition-title">
+          <div className="wiki-hero-copy">
+            <h1 id="edition-title">{title} <span>en español</span></h1>
+            <p>{manga?"Descubre manga y manhwa, encuentra ediciones oficiales y lee historias originales.":"Descubre series, encuentra plataformas oficiales y mira cortos originales."}</p>
+            <a className="wiki-primary" href="#catalog">Explorar catálogo</a>
+          </div>
+          <div className="wiki-hero-art">
+            <Image src={manga?"/covers/todavia-voy-a-llegar.webp":"/anime-editorial.webp"} alt="" width={768} height={512} priority sizes="(max-width: 760px) 100vw, 48vw"/>
+            <a className="wiki-feature" href={manga ? "/ficha/"+featured.slug : "/ficha/"+featured.slug+"/episodio/1"}><span>{manga?"Leer obra original":"Ver corto original"}</span><strong>{featured.title}</strong></a>
+          </div>
+        </section>
+        <EpisodeAds units={ads.banner} preferBanner/>
+        <Discovery entries={works} edition={edition}/>
+        <EpisodeAds units={ads.native}/>
+      </Catalog>
       {manga && <CDJapan/>}
     </main>
     <footer><a href="https://nexodistrito.lat/">NexoDistrito</a> <a href="https://games.nexodistrito.lat/">Arcade Nexus</a> <a href="https://wikigames.nexodistrito.lat/">WikiGames</a></footer>
