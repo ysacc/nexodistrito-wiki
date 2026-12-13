@@ -1,3 +1,4 @@
+import { isAdultEntry } from "../../../age-rating.mjs";
 import { matchesCatalogQuery, normalizeCatalogText } from "../../../catalog-search.mjs";
 
 const DEFAULT_LIMIT = 12;
@@ -36,7 +37,7 @@ function apiError(code, message, status = 400) {
 }
 
 function animeEntries(entries) {
-  return entries.filter(entry => entry.section === "Anime");
+  return entries.filter(entry => entry.section === "Anime" && !isAdultEntry(entry));
 }
 
 function toItem(entry, origin = API_ORIGIN) {

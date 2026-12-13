@@ -1,3 +1,4 @@
+import { ageGate } from "../../../age-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MediaGateway } from "../../../media-gateway";
@@ -13,6 +14,8 @@ export default async function ContinuePage({params, searchParams}:Props) {
   if (!current.allowed) notFound();
   const entry = entries.find(item => item.slug === slug && item.section.toLowerCase() === current.name);
   if (!entry) notFound();
+  const gate = await ageGate(entry);
+  if (gate) return gate;
   const back = `/ficha/${entry.slug}`;
   if (entry.chapter === "novel") {
     const chapter = chapters.find(item => String(item.number) === capitulo);

@@ -34,12 +34,12 @@ export function Catalog({entries,showFormat}:{entries:(Entry & {hasInstallments?
     <p role="status" className="wiki-count">{matches.length} {matches.length===1?"obra":"obras"}</p>
     <div className="grid wiki-works">{matches.map(entry=><article key={entry.slug} className="wiki-card">
       <a className="wiki-card-cover" href={"/ficha/"+entry.slug} aria-label={"Ver ficha de "+entry.title}>
-        {entry.externalMetadata
+        {entry.adultOnly || entry.externalMetadata
           ? <CatalogCover src={entry.coverUrl} title={entry.title}/>
           : <Image src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 46vw, (max-width: 1000px) 31vw, 245px"/>}
       </a>
       <div className="wiki-card-body">
-        <span className="label">{entry.format||entry.section}</span>
+        <span className="label">{entry.format||entry.section}{entry.adultOnly && " · 18+"}</span>
         <h3><a href={"/ficha/"+entry.slug}>{entry.title}</a></h3>
         <p>{entry.summary}</p>
         {(!showFormat||entry.externalMetadata)&&<p className="anime-availability">{entry.chapter==="video"?"Subtítulos en español":entry.externalMetadata?"Ficha de catálogo":entry.source}</p>}

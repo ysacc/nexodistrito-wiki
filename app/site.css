@@ -226,3 +226,50 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
   overflow-y:auto;
 }
 .gateway-consent-host:empty { display:none; }
+
+.age-gate {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 24px;
+}
+.age-gate-card {
+  width: min(100%, 35rem);
+  padding: clamp(20px, 5vw, 44px);
+  border: 1px solid rgba(195, 174, 244, .35);
+  border-radius: 20px;
+  background: #1a1929;
+  box-shadow: 0 20px 60px #0005;
+}
+.age-gate-marker {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 14px;
+  background: #e5cbff;
+  color: #171023;
+  font-weight: 900;
+}
+.age-gate-card h1 {
+  margin: 16px 0 12px;
+  font-size: clamp(1.6rem, 5vw, 2.5rem);
+  line-height: 1.1;
+}
+.age-gate-card p { line-height: 1.6; }
+.age-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0 16px;
+}
+.age-gate-actions form { margin: 0; }
+.age-gate-actions button {
+  min-height: 44px;
+  border: 0;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.age-gate-privacy { font-size: .85rem; }

@@ -1,3 +1,4 @@
+import { ageGate } from "../../../../age-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MediaGateway } from "../../../../media-gateway";
@@ -15,6 +16,8 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
   const entry = entries.find(item => item.slug === slug && item.section === "Manga");
   if (!entry) notFound();
+  const gate = await ageGate(entry);
+  if (gate) return gate;
   const available = await mangaReaderChapters(slug);
   const index = available.findIndex(item => item.id === capitulo);
   const inline = available[index];

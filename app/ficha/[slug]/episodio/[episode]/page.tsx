@@ -1,3 +1,4 @@
+import { ageGate } from "../../../../age-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { entries } from "../../../../records";
@@ -15,6 +16,8 @@ export default async function EpisodePage({ params, searchParams }: Props) {
 
   const entry = entries.find(item => item.section === "Anime" && item.slug === slug);
   if (!entry) notFound();
+  const gate = await ageGate(entry);
+  if (gate) return gate;
   const back = `/ficha/${entry.slug}`;
 
   if (entry.slug === "frecuencia-cero" && entry.chapter === "video" && episode === "1") {

@@ -1,3 +1,4 @@
+import { isAdultEntry } from "./age-rating.mjs";
 import { animeProvider } from "./api/v1/anime/provider.mjs";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -53,7 +54,10 @@ export default async function Home(){
           <a className="wiki-feature" href={manga ? "/ficha/"+featured.slug : "/ficha/"+featured.slug+"/episodio/1"}><span>{manga?"Leer obra original":"Ver corto original"}</span><strong>{featured.title}</strong></a>
         </div>
       </section>
-      <Catalog entries={[...works,...external].map(({installments,...entry})=>({...entry,hasInstallments:Boolean(installments?.length)}))} showFormat={manga}/>
+      <Catalog entries={[...works,...external].map(({installments,...entry})=> {
+        const adultOnly = isAdultEntry(entry);
+        return {...entry, adultOnly, ...(adultOnly ? {coverUrl:null, body:"", reference:""} : {}), hasInstallments:Boolean(installments?.length)};
+      })} showFormat={manga}/>
       {manga && <CDJapan/>}
     </main>
     <footer><a href="https://nexodistrito.lat/">NexoDistrito</a> <a href="https://games.nexodistrito.lat/">Arcade Nexus</a> <a href="https://wikigames.nexodistrito.lat/">WikiGames</a></footer>

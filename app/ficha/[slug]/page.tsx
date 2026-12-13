@@ -1,3 +1,5 @@
+import { isAdultEntry } from "../../age-rating.mjs";
+import { ageGate } from "../../age-gate";
 import { Installments } from "../../installments";
 import { animeProvider } from "../../api/v1/anime/provider.mjs";
 import { CatalogCover } from "../../catalog-cover";
@@ -24,6 +26,7 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
   const {entry,origin}=await resolve(props);
   const title=entry.title+" | "+entry.section+" · NexoDistrito";
   const canonical=origin+"/ficha/"+entry.slug;
+  if (isAdultEntry(entry)) return {title, alternates:{canonical}, robots:{index:false,follow:true}};
   const description=entry.body.trim() || [entry.title,entry.format || entry.section,entry.summary].join(" · ");
   const images=entry.externalMetadata ? (entry.coverUrl ? [entry.coverUrl] : []) : [origin+"/covers/"+entry.slug+".webp"];
   return {title,description,alternates:{canonical},
@@ -32,6 +35,8 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
 }
 export default async function Detail(props:Props){
   const {entry,related}=await resolve(props);
+  const gate = await ageGate(entry);
+  if (gate) return gate;
   const inSite = entry.section==="Manga" ? await mangaReaderChapters(entry.slug) : [];
   const localIds = new Set(inSite.map(chapter=>chapter.id));
   const externalInstallments = entry.section==="Manga"
