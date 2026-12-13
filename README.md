@@ -66,3 +66,14 @@ Para habilitar hasta tres banners de 300 × 250, configura en Vercel
 `ANIME_EPISODE_ADSTERRA_3_URL` con la URL HTTPS del script de cada unidad
 aprobada para `anime.nexodistrito.lat`. Cada variable es opcional.
 Los banners se cargan tras aceptar publicidad y se retiran al revocar ese permiso.
+
+### Páginas de manga para el lector
+
+`MANGA_READER_ASSETS_URL` puede apuntar al dominio público HTTPS de R2 u otro
+almacenamiento. Publica un archivo `<slug>/chapters.json` por obra con una lista como
+`[{"id":"1","title":"Capítulo 1","pages":["1/001.webp","1/002.webp"]}]`.
+Los archivos de cada capítulo se resuelven desde la misma carpeta de la obra.
+Para reemplazar una salida importada, usa como `id` el identificador de su enlace
+`/leer/`. El lector prioriza las páginas configuradas y mantiene los capítulos
+externos que todavía no tengan imágenes propias. Usa únicamente páginas que tengas
+permiso de publicar.

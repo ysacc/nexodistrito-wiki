@@ -8,6 +8,8 @@ import { notFound } from "next/navigation";
 import { entries } from "../../records";
 import novel from "../../la-bajada.json";
 import { CDJapan } from "../../cdjapan";
+import { mangaChapterId } from "../../manga-chapter-link.mjs";
+import { mangaReaderChapters } from "../../manga-reader";
 import { frequencyPanels } from "../../chapters";
 import { site } from "../../site";
 
@@ -33,6 +35,12 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
 }
 export default async function Detail(props:Props){
   const {entry,related}=await resolve(props);
+  const inSite = entry.section==="Manga" ? await mangaReaderChapters(entry.slug) : [];
+  const localIds = new Set(inSite.map(chapter=>chapter.id));
+  const externalInstallments = entry.section==="Manga"
+    ? entry.installments?.filter(item=>!localIds.has(mangaChapterId(item.url) ?? ""))
+    : entry.installments;
+  const chapterList = inSite.length ? "#leer-en-nexodistrito" : "#capitulos";
   const sponsoredDownload = entry.chapter==="video" && entry.slug==="frecuencia-cero" ? shrinkMeOriginalLink() : null;
   return <>
     <header><a className="brand" href="/">NexoDistrito / {entry.section}</a></header>
@@ -46,11 +54,11 @@ export default async function Detail(props:Props){
           : <Image className="work-art" src={"/covers/"+entry.slug+".webp"} alt="" width={512} height={341} sizes="(max-width: 560px) 90vw, 512px"/>}
         <p>{entry.body}</p>
         {entry.chapter
-          ? <p><a className="chapter-cta" href="#capitulo">{entry.chapter==="video"?"Ver el corto":entry.chapter==="novel"?"Ver capítulos":"Ver capítulo"}</a></p>
+          ? <p><a className="chapter-cta" href={entry.chapter==="comic" && inSite.length ? chapterList : "#capitulo"}>{entry.chapter==="video"?"Ver el corto":entry.chapter==="novel"?"Ver capítulos":"Ver capítulo"}</a></p>
           : entry.section==="Manga" ? <>
             {entry.externalMetadata && <p>Ficha de catálogo de {entry.source}.</p>}
-            {Boolean(entry.installments?.length || entry.reference) &&
-              <p><a className="chapter-cta" href="#capitulos">Ver capítulos</a></p>}
+            {Boolean(inSite.length || entry.installments?.length || entry.reference) &&
+              <p><a className="chapter-cta" href={chapterList}>Ver capítulos</a></p>}
           </>
           : entry.externalMetadata ? <>
             <p>Ficha de catálogo de {entry.source}.</p>
@@ -62,8 +70,14 @@ export default async function Detail(props:Props){
             <p>Consulta el audio y los subtítulos disponibles para tu región en la plataforma.</p>
           </section>}
       </article>
-      {Boolean(entry.installments?.length) && <Installments
-        items={entry.installments!} slug={entry.slug} anime={entry.section==="Anime"} source={entry.source}/>}
+      {inSite.length > 0 && <section id="leer-en-nexodistrito" className="chapter source-installments" aria-labelledby="reader-chapters-title">
+        <h2 id="reader-chapters-title">Leer en NexoDistrito</h2>
+        <ul className="source-installment-list">{inSite.map(chapter=><li key={chapter.id}>
+          <a href={`/ficha/${entry.slug}/leer/${chapter.id}`}>{chapter.title} <span aria-hidden="true">→</span></a>
+        </li>)}</ul>
+      </section>}
+      {Boolean(externalInstallments?.length) && <Installments
+        items={externalInstallments!} slug={entry.slug} anime={entry.section==="Anime"} source={entry.source}/>}
       {entry.section==="Manga" && !entry.chapter && !entry.installments?.length && entry.reference &&
         <section id="capitulos" className="chapter source-installments" aria-labelledby="manga-source-title">
           <h2 id="manga-source-title">Capítulos de {entry.title}</h2>
