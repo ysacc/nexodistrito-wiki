@@ -11,13 +11,23 @@ type Props = { params: Promise<{ slug: string; capitulo: string }>; searchParams
 export const metadata: Metadata = { title: "Ver capítulo · NexoDistrito Manga", robots: { index: false, follow: true } };
 
 export default async function ChapterPage({ params, searchParams }: Props) {
-  const [{ slug, capitulo }, current, { modo }] = await Promise.all([params, site(), searchParams]);
+  const [{ slug, capitulo }, { modo }] = await Promise.all([params, searchParams]);
+  return renderContent(slug, capitulo, modo);
+}
+
+async function renderContent(slug: string, capitulo: string, modo: string | undefined, confirmed = false) {
+  const current = await site();
   if (!current.allowed || current.name !== "manga") notFound();
 
   const entry = entries.find(item => item.slug === slug && item.section === "Manga");
   if (!entry) notFound();
-  const gate = await ageGate(entry);
-  if (gate) return gate;
+  if (!confirmed) {
+    const gate = ageGate(entry, async () => {
+      "use server";
+      return renderContent(slug, capitulo, modo, true);
+    });
+    if (gate) return gate;
+  }
   const available = await mangaReaderChapters(slug);
   const index = available.findIndex(item => item.id === capitulo);
   const inline = available[index];

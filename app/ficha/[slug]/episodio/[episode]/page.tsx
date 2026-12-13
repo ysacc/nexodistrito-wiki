@@ -11,13 +11,23 @@ type Props = { params: Promise<{ slug: string; episode: string }>; searchParams:
 export const metadata: Metadata = { title: "Ver episodio · NexoDistrito", robots: { index:false, follow:true } };
 
 export default async function EpisodePage({ params, searchParams }: Props) {
-  const [{ slug, episode }, current, { modo }] = await Promise.all([params, site(), searchParams]);
+  const [{ slug, episode }, { modo }] = await Promise.all([params, searchParams]);
+  return renderContent(slug, episode, modo);
+}
+
+async function renderContent(slug: string, episode: string, modo: string | undefined, confirmed = false) {
+  const current = await site();
   if (!current.allowed || current.name !== "anime") notFound();
 
   const entry = entries.find(item => item.section === "Anime" && item.slug === slug);
   if (!entry) notFound();
-  const gate = await ageGate(entry);
-  if (gate) return gate;
+  if (!confirmed) {
+    const gate = ageGate(entry, async () => {
+      "use server";
+      return renderContent(slug, episode, modo, true);
+    });
+    if (gate) return gate;
+  }
   const back = `/ficha/${entry.slug}`;
 
   if (entry.slug === "frecuencia-cero" && entry.chapter === "video" && episode === "1") {

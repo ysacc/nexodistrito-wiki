@@ -34,9 +34,18 @@ export async function generateMetadata(props:Props):Promise<Metadata>{
     twitter:{card:images.length?"summary_large_image":"summary",title,description,images}};
 }
 export default async function Detail(props:Props){
-  const {entry,related}=await resolve(props);
-  const gate = await ageGate(entry);
-  if (gate) return gate;
+  return renderDetail((await props.params).slug);
+}
+
+async function renderDetail(slug: string, confirmed = false) {
+  const {entry,related}=await resolve({params: Promise.resolve({slug})});
+  if (!confirmed) {
+    const gate = ageGate(entry, async () => {
+      "use server";
+      return renderDetail(slug, true);
+    });
+    if (gate) return gate;
+  }
   const inSite = entry.section==="Manga" ? await mangaReaderChapters(entry.slug) : [];
   const localIds = new Set(inSite.map(chapter=>chapter.id));
   const externalInstallments = entry.section==="Manga"

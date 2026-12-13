@@ -10,12 +10,22 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ capitu
 export const metadata: Metadata = { title: "Continuar · NexoDistrito", robots: { index: false, follow: true } };
 
 export default async function ContinuePage({params, searchParams}:Props) {
-  const [{slug}, {capitulo}, current] = await Promise.all([params, searchParams, site()]);
+  const [{slug}, {capitulo}] = await Promise.all([params, searchParams]);
+  return renderContent(slug, capitulo);
+}
+
+async function renderContent(slug: string, capitulo: string | undefined, confirmed = false) {
+  const current = await site();
   if (!current.allowed) notFound();
   const entry = entries.find(item => item.slug === slug && item.section.toLowerCase() === current.name);
   if (!entry) notFound();
-  const gate = await ageGate(entry);
-  if (gate) return gate;
+  if (!confirmed) {
+    const gate = ageGate(entry, async () => {
+      "use server";
+      return renderContent(slug, capitulo, true);
+    });
+    if (gate) return gate;
+  }
   const back = `/ficha/${entry.slug}`;
   if (entry.chapter === "novel") {
     const chapter = chapters.find(item => String(item.number) === capitulo);
