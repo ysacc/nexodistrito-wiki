@@ -111,3 +111,19 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .episode-stop h1 { margin-block:.25rem; }
 .episode-sponsor { margin-top:1rem; }
 @media(max-width:600px) { .episode-stop { grid-template-columns:minmax(0,1fr); } }
+
+.episode-ad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin-block: 1rem;
+}
+.episode-ad {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: .35rem;
+  padding-block: .5rem;
+}
+.episode-ad p { margin: 0; color: var(--muted); font-size: .75rem; }
+.episode-ad iframe { display: block; max-width: 100%; border: 0; }

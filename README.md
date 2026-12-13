@@ -58,3 +58,11 @@ Los episodios importados de AnimeFLV.at tienen una página intermedia con un enl
 ## Piloto ShrinkMe
 
 Genera en la cuenta del editor un enlace que apunte a `https://anime.nexodistrito.lat/frecuencia-cero/capitulo-1.mp4` y configura la URL corta en `SHRINKME_FRECUENCIA_CERO_URL`. Se muestra una descarga opcional marcada como publicidad en la ficha del corto original. Sin un enlace válido, la opción se oculta. El reproductor del corto y los destinos de las fichas importadas siguen usando sus rutas habituales.
+
+### Banners en fichas de episodios de Anime
+
+Para habilitar hasta tres banners de 300 × 250, configura en Vercel
+`ANIME_EPISODE_ADSTERRA_1_URL`, `ANIME_EPISODE_ADSTERRA_2_URL` y
+`ANIME_EPISODE_ADSTERRA_3_URL` con la URL HTTPS del script de cada unidad
+aprobada para `anime.nexodistrito.lat`. Cada variable es opcional.
+Los banners se cargan tras aceptar publicidad y se retiran al revocar ese permiso.
