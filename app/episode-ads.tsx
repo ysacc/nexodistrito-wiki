@@ -24,8 +24,12 @@ function frameDocument(ad: EpisodeAd) {
     <style>html,body{margin:0;overflow:hidden;background:transparent}</style>
     <body>${content}<script>
       function report(){
-        const creative=document.querySelector('iframe,img,a');
-        if(!creative || creative.getBoundingClientRect().height<20)return;
+        const creative=[...document.querySelectorAll('iframe,img,a')].find(candidate => {
+          const url=candidate.getAttribute(candidate.tagName==='A'?'href':'src') || '';
+          return (candidate.hasAttribute('srcdoc') || url.startsWith('https://') || url.startsWith('//')) &&
+            candidate.getBoundingClientRect().height>=20;
+        });
+        if(!creative)return;
         parent.postMessage({type:'nexo-episode-ad-size',height:document.body.scrollHeight},'*');
       }
       new ResizeObserver(report).observe(document.body);

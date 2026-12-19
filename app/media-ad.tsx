@@ -1,6 +1,10 @@
-import { animeSponsor } from "./affiliates";
 import { catalogAdsFor, episodeAdsFor } from "./episode-ad-config";
 import { EpisodeAds } from "./episode-ads";
+
+const sponsoredOffer = {
+  anime: "https://araplhn.org/4/619a6f8d996ec156e9d3264847bcac3c",
+  manga: "https://araplhn.org/4/c7a5f0db37d4314148b7f03a6cfd8c83",
+};
 
 export function MediaAd({ edition, placement = "page" }: {
   edition: "anime" | "manga";
@@ -14,7 +18,7 @@ export function MediaAd({ edition, placement = "page" }: {
     : [...catalog.banner, ...(placement === "catalog" ? [] : catalog.native)];
   return <div className={`media-ad media-ad-${placement}`}>
     <EpisodeAds units={[...new Map(units.map(unit => [unit.key, unit])).values()]}
-      preferBanner={preferBanner} sponsor={gateway && edition === "anime" ? animeSponsor() : null}
+      preferBanner={preferBanner} sponsor={gateway ? {title:"Oferta patrocinada",description:"",url:sponsoredOffer[edition],cta:"Ver oferta"} : null}
       fallback={<aside className="media-house-ad" aria-label="Publicidad de NexoDistrito">
         <div><small>Publicidad · NexoDistrito</small><strong>Arcade Nexus</strong></div>
         <a href="https://games.nexodistrito.lat/" rel="sponsored">Explorar juegos <span aria-hidden="true">→</span></a>
