@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { catalogAdsFor, episodeAdsFor } from "./episode-ad-config";
 import { EpisodeAds } from "./episode-ads";
 
@@ -19,9 +20,12 @@ export function MediaAd({ edition, placement = "page" }: {
   return <div className={`media-ad media-ad-${placement}`} data-media-ad>
     <EpisodeAds units={[...new Map(units.map(unit => [unit.key, unit])).values()]}
       preferBanner={preferBanner} sponsor={gateway ? {title:"Oferta patrocinada",description:"",url:sponsoredOffer[edition],cta:"Ver oferta"} : null}
-      fallback={<aside className="media-house-ad" aria-label="Publicidad de NexoDistrito">
-        <div><small>Publicidad · NexoDistrito</small><strong>Arcade Nexus</strong></div>
-        <a href="https://games.nexodistrito.lat/" rel="sponsored">Explorar juegos <span aria-hidden="true">→</span></a>
+      fallback={<aside className="media-house-ad" aria-label="Explora NexoDistrito">
+        <a href="https://games.nexodistrito.lat/">
+          <Image src="/promo-arcade.webp" width={80} height={56} alt=""/>
+          <span><small>Arcade Nexus · NexoDistrito</small><strong>Descubre tu próximo juego</strong></span>
+          <span className="media-house-arrow" aria-hidden="true">→</span>
+        </a>
       </aside>}/>
   </div>;
 }
