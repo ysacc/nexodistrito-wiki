@@ -1,3 +1,4 @@
+import { SponsoredOffer } from "../../../../sponsored-offer";
 import { MediaAd } from "../../../../media-ad";
 import { ageGate } from "../../../../age-gate";
 import type { Metadata } from "next";
@@ -43,6 +44,7 @@ async function renderContent(slug: string, capitulo: string, modo: string | unde
       <article className="chapter" aria-labelledby="manga-reader-title">
         <p className="label">{entry.title}</p>
         <h1 id="manga-reader-title">{inline.title}</h1>
+    <div className="media-access-actions"><SponsoredOffer edition="manga"/></div>
         <div className="chapter-panels manga-reader-pages">
           {inline.pages.map((page, i) => <figure key={i}>
             <img src={page.src} alt={page.alt ?? `Página ${i + 1} de ${inline.pages.length}`}

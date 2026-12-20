@@ -1,3 +1,4 @@
+import { SponsoredOffer } from "../../../../sponsored-offer";
 import { MediaAd } from "../../../../media-ad";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -38,6 +39,7 @@ export default async function ChapterPage(props:Props) {
       <article className="reading">
         <p className="label">Capítulo {chapter.number} de {chapters.length}</p>
         <h1>{chapter.title}</h1>
+    <div className="media-access-actions"><SponsoredOffer edition="manga"/></div>
         <Image className="novel-art" src={"/la-bajada/"+chapter.number+".webp"} alt=""
           width={chapter.width} height={chapter.height} sizes="(max-width: 720px) 92vw, 680px" priority/>
         {chapter.paragraphs.map((paragraph,index)=><p className="novel-paragraph" key={index}>{paragraph}</p>)}

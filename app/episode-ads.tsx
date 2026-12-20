@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type EpisodeAd = { key: string; src: string; format: "compact" | "wide" | "strip" | "native" };
-type Sponsor = { title: string; description: string; url: string; cta: string };
 type ConsentWindow = Window & {
   nexoConsent?: { current: () => { advertising?: boolean } | null };
 };
@@ -67,7 +66,7 @@ function DisplayUnit({ ad, onEmpty }: { ad: EpisodeAd; onEmpty: (key: string) =>
   </aside>;
 }
 
-export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = null }: { units: EpisodeAd[]; sponsor?: Sponsor | null; preferBanner?: boolean; fallback?: ReactNode }) {
+export function EpisodeAds({ units, preferBanner = false, fallback = null }: { units: EpisodeAd[]; preferBanner?: boolean; fallback?: ReactNode }) {
   const sizingMarker = useRef<HTMLSpanElement>(null);
   const [allowed, setAllowed] = useState(false);
   const [fittingWidth, setFittingWidth] = useState(0);
@@ -76,7 +75,7 @@ export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = nu
   const markEmpty = useCallback((key: string) => setFailed(previous => [...previous, key]), []);
 
   useEffect(() => {
-    if (!units.length && !sponsor) return;
+    if (!units.length) return;
     const update = () => {
       const consent = (window as ConsentWindow).nexoConsent?.current();
       setAllowed(consent?.advertising === true &&
@@ -94,7 +93,7 @@ export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = nu
       window.removeEventListener("pageshow", update);
       measure.disconnect();
     };
-  }, [units, sponsor]);
+  }, [units]);
 
   const available = units.filter(unit => !failed.includes(unit.key));
   const banner = preferBanner && available.find(ad =>
@@ -105,9 +104,6 @@ export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = nu
     <span ref={sizingMarker} hidden/>
     {allowed && fittingWidth > 0 && unit ? <>
       <DisplayUnit key={unit.key} ad={unit} onEmpty={markEmpty}/>{fallback}
-    </> : allowed && fittingWidth > 0 && sponsor ? <aside className="gateway-ad gateway-sponsor" aria-label="Publicidad">
-      <p>Publicidad</p><strong>{sponsor.title}</strong>
-      <a href={sponsor.url} target="_blank" rel="sponsored noopener noreferrer">{sponsor.cta} ↗</a>
-    </aside> : fallback}
+    </> : fallback}
   </>;
 }

@@ -1,9 +1,11 @@
+import { SponsoredOffer } from "./sponsored-offer";
 import { frequencyPanels } from "./chapters";
 import { shrinkMeOriginalLink } from "./affiliates";
 
 export function OriginalAnimePlayer() {
   const sponsoredDownload = shrinkMeOriginalLink();
   return <>
+    <div className="media-access-actions"><SponsoredOffer edition="anime"/></div>
     <video controls playsInline preload="metadata" poster="/covers/frecuencia-cero.webp" aria-label="Frecuencia Cero, capítulo uno">
       <source src="/frecuencia-cero/capitulo-1.mp4" type="video/mp4"/>
       <track src="/frecuencia-cero/capitulo-1.vtt" kind="captions" srcLang="es" label="Español" default/>
