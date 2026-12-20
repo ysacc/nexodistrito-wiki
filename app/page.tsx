@@ -1,7 +1,5 @@
 import { MediaAd } from "./media-ad";
 import { Discovery } from "./discovery";
-import { EpisodeAds } from "./episode-ads";
-import { catalogAdsFor } from "./episode-ad-config";
 import { isAdultEntry } from "./age-rating.mjs";
 import { animeProvider } from "./api/v1/anime/provider.mjs";
 import type { Metadata } from "next";
@@ -37,7 +35,6 @@ export default async function Home(){
   const featured=works.find(entry=>entry.slug===(manga?"todavia-voy-a-llegar":"frecuencia-cero"))!;
   const external = manga ? [] : await animeProvider.catalog();
   const edition = manga ? "manga" : "anime";
-  const ads = catalogAdsFor(edition);
   return <div className="wiki" data-edition={name}>
     <header className="wiki-bar">
       <a className="brand" href="/"><span className="brand-icon" aria-hidden="true">N</span> NexoDistrito <small>WIKI</small></a>
@@ -65,7 +62,6 @@ export default async function Home(){
           </div>
         </section>
         <Discovery entries={works} edition={edition}/>
-        <EpisodeAds units={ads.native}/>
       </Catalog>
       {manga && <CDJapan/>}
     </main>

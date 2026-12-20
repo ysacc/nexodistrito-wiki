@@ -15,8 +15,8 @@ export function MediaAd({ edition, placement = "page" }: {
   const preferBanner = placement !== "gateway" && placement !== "notice";
   const units = gateway
     ? [...episodeAdsFor(edition), ...catalog.banner.filter(unit => unit.format === "compact"), ...catalog.native]
-    : [...catalog.banner, ...(placement === "catalog" ? [] : catalog.native)];
-  return <div className={`media-ad media-ad-${placement}`}>
+    : [...catalog.banner, ...catalog.native];
+  return <div className={`media-ad media-ad-${placement}`} data-media-ad>
     <EpisodeAds units={[...new Map(units.map(unit => [unit.key, unit])).values()]}
       preferBanner={preferBanner} sponsor={gateway ? {title:"Oferta patrocinada",description:"",url:sponsoredOffer[edition],cta:"Ver oferta"} : null}
       fallback={<aside className="media-house-ad" aria-label="Publicidad de NexoDistrito">

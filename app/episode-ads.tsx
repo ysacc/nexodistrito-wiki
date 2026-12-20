@@ -68,6 +68,7 @@ function DisplayUnit({ ad, onEmpty }: { ad: EpisodeAd; onEmpty: (key: string) =>
 }
 
 export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = null }: { units: EpisodeAd[]; sponsor?: Sponsor | null; preferBanner?: boolean; fallback?: ReactNode }) {
+  const sizingMarker = useRef<HTMLSpanElement>(null);
   const [allowed, setAllowed] = useState(false);
   const [fittingWidth, setFittingWidth] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
@@ -80,29 +81,33 @@ export function EpisodeAds({ units, sponsor, preferBanner = false, fallback = nu
       const consent = (window as ConsentWindow).nexoConsent?.current();
       setAllowed(consent?.advertising === true &&
         (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl !== true);
-      setFittingWidth(document.documentElement.clientWidth);
+
     };
     document.addEventListener("nexo:consent-change", update);
     window.addEventListener("pageshow", update);
-    window.addEventListener("resize", update);
+    const host = sizingMarker.current?.closest("[data-media-ad]") ?? sizingMarker.current?.parentElement;
+    const measure = new ResizeObserver(([entry]) => setFittingWidth(entry.contentRect.width));
+    if (host) measure.observe(host);
     update();
     return () => {
       document.removeEventListener("nexo:consent-change", update);
       window.removeEventListener("pageshow", update);
-      window.removeEventListener("resize", update);
+      measure.disconnect();
     };
   }, [units, sponsor]);
 
-  if (!allowed) return fallback;
   const available = units.filter(unit => !failed.includes(unit.key));
   const banner = preferBanner && available.find(ad =>
-    (ad.format === "wide" && fittingWidth >= 800) || (ad.format === "strip" && fittingWidth >= 520));
-  const unit = banner || (fittingWidth >= 340 ? available.find(ad => ad.format === "compact") : undefined)
+    (ad.format === "wide" && fittingWidth >= 728) || (ad.format === "strip" && fittingWidth >= 468));
+  const unit = banner || (fittingWidth >= 300 ? available.find(ad => ad.format === "compact") : undefined)
     || available.find(ad => ad.format === "native");
-  if (unit) return <><DisplayUnit key={unit.key} ad={unit} onEmpty={markEmpty}/>{fallback}</>;
-  if (!sponsor) return fallback;
-  return <aside className="gateway-ad gateway-sponsor" aria-label="Publicidad">
-    <p>Publicidad</p><strong>{sponsor.title}</strong>
-    <a href={sponsor.url} target="_blank" rel="sponsored noopener noreferrer">{sponsor.cta} ↗</a>
-  </aside>;
+  return <>
+    <span ref={sizingMarker} hidden/>
+    {allowed && fittingWidth > 0 && unit ? <>
+      <DisplayUnit key={unit.key} ad={unit} onEmpty={markEmpty}/>{fallback}
+    </> : allowed && fittingWidth > 0 && sponsor ? <aside className="gateway-ad gateway-sponsor" aria-label="Publicidad">
+      <p>Publicidad</p><strong>{sponsor.title}</strong>
+      <a href={sponsor.url} target="_blank" rel="sponsored noopener noreferrer">{sponsor.cta} ↗</a>
+    </aside> : fallback}
+  </>;
 }

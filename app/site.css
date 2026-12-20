@@ -483,14 +483,11 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 18px;
-  max-width: 728px;
+  gap: 4px 12px;
+  width: fit-content;
+  max-width: 100%;
   margin-inline: auto;
-  padding: 10px 14px;
-  border: 1px solid var(--outline);
-  border-radius: 12px;
-  background: var(--surface);
+  font-size: .85rem;
 }
 .media-house-ad small { display: block; color: var(--accent); }
 .media-house-ad a { font-size: .9rem; }
