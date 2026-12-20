@@ -34,6 +34,5 @@ export function MediaGateway({ entry, title, back, href, action, external = fals
         <MediaAd edition={edition} placement="gateway"/>
       </div>
     </main>
-    <div className="gateway-consent-host" data-nexo-consent-host/>
   </div>;
 }
