@@ -1,7 +1,7 @@
 import { MediaAd } from "../../media-ad";
 import { isAdultEntry } from "../../age-rating.mjs";
 import { ageGate } from "../../age-gate";
-import { Installments } from "../../installments";
+import { ChapterList, Installments } from "../../installments";
 import { animeProvider } from "../../api/v1/anime/provider.mjs";
 import { CatalogCover } from "../../catalog-cover";
 import type { Metadata } from "next";
@@ -70,10 +70,10 @@ async function renderDetail(slug: string, confirmed = false) {
       <MediaAd edition={edition}/>
       {entry.chapter === "comic" && <span id="capitulo"/>}
       {inSite.length > 0 && <section id="leer-en-nexodistrito" className="chapter source-installments" aria-labelledby="reader-chapters-title">
-        <h2 id="reader-chapters-title">Leer en NexoDistrito</h2>
-        <ul className="source-installment-list">{inSite.map(chapter=><li key={chapter.id}>
-          <a href={`/ficha/${entry.slug}/leer/${chapter.id}`}>{chapter.title} <span aria-hidden="true">→</span></a>
-        </li>)}</ul>
+        <h2 id="reader-chapters-title" tabIndex={-1}>Leer en NexoDistrito</h2>
+        <ChapterList heading="reader-chapters-title" links={inSite.map(chapter=>({
+          href:`/ficha/${entry.slug}/leer/${chapter.id}`, title:chapter.title,
+        }))}/>
       </section>}
       {Boolean(externalInstallments?.length) && <Installments
         items={externalInstallments!} slug={entry.slug} anime={entry.section==="Anime"} source={entry.source}/>}
@@ -85,10 +85,10 @@ async function renderDetail(slug: string, confirmed = false) {
           </a></li></ul>
         </section>}
       {entry.chapter==="novel" && <section id="capitulo" className="chapter" aria-labelledby="novel-title">
-        <h2 id="novel-title">Capítulos</h2>
-        <ul className="source-installment-list">{novel.map(chapter=><li key={chapter.number}>
-          <a href={`${back}/continuar?capitulo=${chapter.number}`}>{chapter.title} <span aria-hidden="true">→</span></a>
-        </li>)}</ul>
+        <h2 id="novel-title" tabIndex={-1}>Capítulos</h2>
+        <ChapterList heading="novel-title" links={novel.map(chapter=>({
+          href:`${back}/continuar?capitulo=${chapter.number}`, title:chapter.title,
+        }))}/>
       </section>}
       {entry.chapter==="video" && <section className="chapter" id="capitulo" aria-labelledby="chapter-title">
         <h2 id="chapter-title">Episodios</h2>
