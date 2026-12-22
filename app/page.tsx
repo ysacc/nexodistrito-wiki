@@ -1,3 +1,4 @@
+import { CatalogClickSponsor } from "./content-access";
 import { MediaAd } from "./media-ad";
 import { Discovery } from "./discovery";
 import { isAdultEntry } from "./age-rating.mjs";
@@ -46,6 +47,7 @@ export default async function Home(){
       </nav>
     </header>
     <main>
+      <CatalogClickSponsor edition={manga?"manga":"anime"}/>
       <Catalog entries={[...works,...external].map(({installments,...entry})=> {
         const adultOnly = isAdultEntry(entry);
         return {...entry, adultOnly, ...(adultOnly ? {coverUrl:null, body:"", reference:""} : {}), installmentCount:installments?.length ?? 0};

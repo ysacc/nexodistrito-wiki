@@ -1,3 +1,4 @@
+import { ContentAccess } from "./content-access";
 import { SponsoredOffer } from "./sponsored-offer";
 import { MediaAd } from "./media-ad";
 import { CatalogCover } from "./catalog-cover";
@@ -27,10 +28,7 @@ export function MediaGateway({ entry, title, back, href, action, external = fals
             <h1>{title}</h1>
             {external && <p className="media-hint">Se abre en otra pestaña en {entry.source}.</p>}
             <div className="media-access-actions">
-              <a className="chapter-cta" href={href} target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer nofollow" : undefined}>
-                {action} <span aria-hidden="true">{external ? "↗" : "→"}</span>
-              </a>
+              <ContentAccess edition={edition} href={href} action={action} external={external}/>
               <SponsoredOffer edition={edition}/>
             </div>
           </div>
