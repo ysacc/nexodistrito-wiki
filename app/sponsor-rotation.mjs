@@ -1,0 +1,22 @@
+export const SPONSOR_INTERVAL = 15 * 60 * 1000;
+export const SPONSOR_KEY = 'nexo-sponsored-last-click-v1';
+export const MONETAG_DIRECT = 'https://uplcm.com/4/12544402';
+export const EDITION_ADSTERRA = {
+  anime: 'https://araplhn.org/4/619a6f8d996ec156e9d3264847bcac3c',
+  manga: 'https://araplhn.org/4/c7a5f0db37d4314148b7f03a6cfd8c83',
+};
+export function chooseEditionSponsor(edition, time=Date.now()) {
+  if (!Object.hasOwn(EDITION_ADSTERRA,edition)) return null;
+  return Math.floor(time/SPONSOR_INTERVAL)%2===0
+    ? {name:'Monetag',href:MONETAG_DIRECT}
+    : {name:'Adsterra',href:EDITION_ADSTERRA[edition]};
+}
+export function inSponsorCooldown(lastClick,now=Date.now()) {
+  const value=Number(lastClick);
+  return Number.isFinite(value)&&value>0&&now>=value&&now-value<SPONSOR_INTERVAL;
+}
+export function isEditionSponsorPage(edition,origin,path) {
+  return Object.hasOwn(EDITION_ADSTERRA,edition) &&
+    origin===`https://${edition}.nexodistrito.lat` &&
+    /^\/ficha\//.test(path);
+}

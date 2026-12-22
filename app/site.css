@@ -492,3 +492,13 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .sponsored-action { display:inline-flex; align-items:center; min-height:40px; padding:7px 11px; border:1px solid var(--outline); border-radius:9px; background:#251d39; color:#f2e6ff; font-size:.82rem; font-weight:650; text-decoration:none; }
 .sponsored-action:hover { border-color:var(--accent); color:#fff; }
 .sponsored-action:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+/* The sponsored offer is distinct from the real media access action. */
+.sponsored-offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;flex:1 1 100%;max-width:620px;margin-block:4px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:#251d39;color:#f2e6ff}
+.sponsored-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#63499145;color:#e7cfff;font-size:24px}
+.sponsored-copy{display:grid;min-width:0;gap:2px}
+.sponsored-copy small{color:#dfc4fa;text-transform:uppercase;letter-spacing:.06em;font-size:.65rem;font-weight:800}
+.sponsored-copy strong{font-size:.92rem;line-height:1.25}
+.sponsored-copy>span{font-size:.74rem;color:#c5bed8}
+.sponsored-offer .sponsored-action{justify-content:center;min-height:40px;text-align:center}
+@media(max-width:540px){.sponsored-offer{grid-template-columns:auto minmax(0,1fr);padding:9px;gap:8px}.sponsored-offer .sponsored-action{grid-column:1/-1;width:100%}}
