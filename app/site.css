@@ -515,10 +515,3 @@ select{font:inherit;color:inherit;background:#171926;border:1px solid #656b87;bo
 .sponsored-offer .sponsored-action:hover{background:#e0ff97;color:#202815}
 .sponsored-offer .sponsored-action:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:400px){.sponsored-offer{grid-template-columns:46px minmax(0,1fr) 38px;gap:7px;min-height:68px}.sponsored-offer .sponsored-icon{width:46px;height:54px;font-size:29px}.sponsored-offer .sponsored-action{width:38px;height:38px;min-height:38px}}
-
-.content-ad-notice{flex:0 0 100%;font-size:.73rem;line-height:1.3;color:#e1d6ef}
-
-#catalog-ad-notice[hidden]{display:none}
-.wiki-card a[data-ad-supported],.wiki-discovery a[data-ad-supported],a.wiki-feature[data-ad-supported]{position:relative}
-.wiki-card a[data-ad-supported]::before,.wiki-discovery a[data-ad-supported]::before,a.wiki-feature[data-ad-supported]::before{content:"Puede abrir publicidad ↗";position:absolute;right:4px;top:4px;z-index:2;padding:3px 5px;border-radius:4px;background:#202618e8;color:#e8ffd0;font-size:9px;line-height:1.15;font-weight:800}
-.wiki-card-body h3 a[data-ad-supported]::before{position:static;display:block;width:max-content;max-width:100%;margin-bottom:3px}

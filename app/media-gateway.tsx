@@ -1,5 +1,5 @@
 import { ContentAccess } from "./content-access";
-import { SponsoredOffer } from "./sponsored-offer";
+import { EditionPopunder } from "./edition-popunder";
 import { MediaAd } from "./media-ad";
 import { CatalogCover } from "./catalog-cover";
 import type { Entry } from "./records";
@@ -19,6 +19,7 @@ export function MediaGateway({ entry, title, back, href, action, external = fals
       <a className="brand" href="/">NexoDistrito / {entry.section}</a>
     </header>
     <main className="media-gateway">
+      <EditionPopunder edition={edition} placement="gateway"/>
       <a className="media-back" href={back}>← {entry.title}</a>
       <div className="media-gateway-layout">
         <article className="media-gateway-card">
@@ -28,8 +29,7 @@ export function MediaGateway({ entry, title, back, href, action, external = fals
             <h1>{title}</h1>
             {external && <p className="media-hint">Se abre en otra pestaña en {entry.source}.</p>}
             <div className="media-access-actions">
-              <ContentAccess edition={edition} href={href} action={action} external={external}/>
-              <SponsoredOffer edition={edition}/>
+              <ContentAccess href={href} action={action} external={external}/>
             </div>
           </div>
         </article>

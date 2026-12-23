@@ -21,17 +21,6 @@ export function isEditionSponsorPage(edition,origin,path) {
     /^\/ficha\//.test(path);
 }
 
-// Deliberate same-tab content navigation may open one clearly disclosed sponsor.
-export function launchContentSponsor(event, {eligible, last, now=Date.now(), random=Math.random, adsterra, open, remember, config={enabled:true,monetagWeight:50,adsterraWeight:50,cooldownMinutes:15}}) {
-  if (!validDirectConfig(config)?.enabled || !eligible || !event.isTrusted || event.defaultPrevented || event.button!==0 ||
-      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || inSponsorCooldown(last,now,config.cooldownMinutes*60000)) return false;
-  const href=random()*100<config.monetagWeight ? MONETAG_DIRECT : adsterra;
-  if(!href)return false;
-  remember(now); // one attempt; preserve normal navigation even if popup is blocked
-  try { open(href,'_blank','noopener,noreferrer'); } catch {}
-  return true;
-}
-
 export function validDirectConfig(value){
   return value && typeof value.enabled==='boolean' && Number.isInteger(value.monetagWeight) &&
     Number.isInteger(value.adsterraWeight) && value.monetagWeight>=0 && value.adsterraWeight>=0 &&
